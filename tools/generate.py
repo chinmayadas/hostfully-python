@@ -152,10 +152,22 @@ def literal(values: List[Any]) -> str:
     return "Union[Literal[" + ", ".join(repr(v) for v in values) + "], str]"
 
 
+# Hostfully's spec generator documents java.util.Locale fields as an object
+# (language, iso3Language, displayName, ...), but the API sends and expects a
+# locale string such as "en_US". Fields with this shape are typed as str.
+JAVA_LOCALE_PROPERTIES = {"language", "iso3Language", "displayLanguage", "unicodeLocaleKeys"}
+
+
+def is_java_locale(schema: Dict[str, Any]) -> bool:
+    return JAVA_LOCALE_PROPERTIES <= set(schema.get("properties") or {})
+
+
 def py_type(schema: Dict[str, Any], prefix: str = "") -> str:
     """Python annotation for a schema; `prefix` qualifies model names (e.g. 'm.')."""
     if not schema:
         return "Any"
+    if is_java_locale(schema):
+        return "str"
     if "$ref" in schema:
         return prefix + class_name(ref_name(schema["$ref"]))
     t = schema.get("type")

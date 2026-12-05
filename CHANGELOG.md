@@ -49,6 +49,8 @@ A rewrite of the SDK around Hostfully's published OpenAPI definitions.
   version prefix and take the `Authorization` header they require.
 - Response fields and enum values the API adds later are kept instead of
   causing validation errors.
+- Guest `preferredLocale` fields are strings, as the API sends them; the spec
+  wrongly documents them as `java.util.Locale` objects.
 
 ### Removed
 

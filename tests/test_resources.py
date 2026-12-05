@@ -90,6 +90,16 @@ def test_unknown_fields_and_enum_values_are_kept(httpx_mock: HTTPXMock):
     assert lead.model_extra == {"brandNewField": {"x": 1}}
 
 
+def test_guest_preferred_locale_is_a_string(httpx_mock: HTTPXMock):
+    """
+    The spec documents preferredLocale as a java.util.Locale object; the sandbox
+    returns a string such as "en_us". Found by the live sandbox tests.
+    """
+    httpx_mock.add_response(json={"leads": [{"uid": "l1", "guestInformation": {"preferredLocale": "en_us"}}]})
+    lead = client().leads.list(agency_uid="a1").data[0]
+    assert lead.guest_information.preferred_locale == "en_us"
+
+
 def test_missing_wrapper_key_returns_none(httpx_mock: HTTPXMock):
     httpx_mock.add_response(json={})
     assert client().leads.get("l1") is None
