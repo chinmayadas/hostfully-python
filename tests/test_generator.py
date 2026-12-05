@@ -87,10 +87,21 @@ def test_schema_name_without_description_is_safe_as_docstring():
     assert ast.get_docstring(cls) == 'Bad"""Name'
 
 
-def test_path_segments_are_sanitized_into_safe_resource_names():
-    code = generate.render_resources(spec(paths={"/api/v3.9/x(y)/{id}": {"get": op()}}), "3.9")
-    only_expected_statements(code)
-    assert "class XYResource(BaseResource):" in code
+@pytest.mark.parametrize("path", [
+    "https://evil.example/api/v3.9/things",   # absolute URL
+    "//evil.example/api/v3.9/things",         # scheme-relative URL
+    "/api/v3.9/../../steal",                  # dot segments
+    "/api/v3.9/./things",
+    "/api/v3.9//things",                      # empty segment
+    "/api/v3.9/things?x=1",                   # query
+    "/api/v3.9/things#frag",                  # fragment
+    "/api/v3.9/x(y)/{id}",                    # unsafe characters
+    "/api/v3.9/things/{not valid}",           # bad parameter name
+    "/other/v3.9/things",                     # outside /api/
+])
+def test_operation_paths_must_be_relative_api_paths(path):
+    with pytest.raises(generate.GenerationError, match="not a relative /api/"):
+        generate.render_resources(spec(paths={path: {"get": op()}}), "3.9")
 
 
 @pytest.mark.parametrize("path", ["/api/v3.9/class/{id}", "/api/v3.9/settings/{id}", "/api/v3.9/import/{id}"])

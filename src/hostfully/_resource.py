@@ -17,6 +17,7 @@ import httpx
 from pydantic import BaseModel, TypeAdapter, ValidationError
 
 from .exceptions import (
+    APIConfigurationError,
     APITimeoutError,
     AuthenticationError,
     HostfullyException,
@@ -42,6 +43,7 @@ class ResponseSpec:
 
 
 _CONTROL_CHARACTERS = re.compile(r"[\x00-\x1f\x7f]")
+_DEFAULT_PORTS = {"https": 443, "http": 80}
 
 NONE = ResponseSpec("none")
 RAW = ResponseSpec("raw")
@@ -226,6 +228,21 @@ class BaseResource:
         error.validation_errors = details
         raise error
 
+    def _check_origin(self, http_request: httpx.Request) -> None:
+        """
+        Refuses to send a request anywhere but the configured API origin.
+
+        Credentials are attached to every request the client sends, so the final
+        URL's scheme, host, effective port and path prefix must match base_url.
+        """
+        base, url = self._client.base_url, http_request.url
+
+        def origin(u: httpx.URL) -> tuple:
+            return u.scheme, u.host, u.port or _DEFAULT_PORTS.get(u.scheme)
+
+        if origin(url) != origin(base) or not url.raw_path.startswith(base.raw_path):
+            raise APIConfigurationError("Refusing to send a request outside the configured API origin")
+
     @staticmethod
     def _wrap_transport_error(e: httpx.HTTPError, method: str, url: str) -> HostfullyException:
         """
@@ -261,9 +278,11 @@ class BaseResource:
         request = self._build(path, path_params, query, body, headers, extra_query)
         if not retry:
             request["extensions"] = {NO_RETRY: True}
+        http_request = self._client.build_request(method, **request)
+        self._check_origin(http_request)
         failure: Optional[HostfullyException] = None
         try:
-            http_response = self._client.request(method, **request)
+            http_response = self._client.send(http_request)
         except httpx.HTTPError as e:
             failure = self._wrap_transport_error(e, method, request["url"])
         if failure is not None:
@@ -286,9 +305,11 @@ class BaseResource:
         request = self._build(path, path_params, query, body, headers, extra_query)
         if not retry:
             request["extensions"] = {NO_RETRY: True}
+        http_request = self._client.build_request(method, **request)
+        self._check_origin(http_request)
         failure: Optional[HostfullyException] = None
         try:
-            http_response = await self._client.request(method, **request)
+            http_response = await self._client.send(http_request)
         except httpx.HTTPError as e:
             failure = self._wrap_transport_error(e, method, request["url"])
         if failure is not None:

@@ -52,12 +52,15 @@ These are tested in `tests/`; anything not listed here is not promised.
   Validation errors name the failing fields without their values. With
   `raw_error_details=True` the raw response and body are kept too (their
   credential headers replaced with `[redacted]`).
-- **Requests.** Path parameters are URL-encoded and `.`/`..` are rejected;
-  query parameters are encoded by httpx.
+- **Requests.** Every request is built and checked before it is sent: its
+  scheme, host, port and path prefix must match `base_url`, so credentials
+  can't reach another origin. Path parameters are URL-encoded and `.`/`..`
+  are rejected; query parameters are encoded by httpx.
 - **Irreversible operations.** The API version migration only runs with
   `confirm=True` and is never retried.
 - **Generated code.** The code generator escapes all spec text and refuses
-  names that aren't plain identifiers; the spec fetcher only downloads from
+  names that aren't plain identifiers and operation paths that aren't
+  relative `/api/...` templates; the spec fetcher only downloads from
   `https://dev.hostfully.com` and verifies what it merges.
 
 ## Known limitations
