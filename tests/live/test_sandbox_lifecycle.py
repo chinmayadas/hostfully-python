@@ -25,11 +25,11 @@ coverage report printed at the end of the run.
 import datetime
 import os
 import time
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Tuple
 
 import pytest
 
-from hostfully import HostfullyException, InvalidRequestError, PermissionDeniedError
+from hostfully import InvalidRequestError, PermissionDeniedError
 from hostfully.models import PropertiesSavingApi3Dto
 
 from .conftest import explain
@@ -95,8 +95,8 @@ class Cleanup:
             try:
                 action()
                 print(f"  cleanup: {label}")
-            except HostfullyException as e:
-                problems.append(f"{label}: {e}")
+            except Exception as e:  # keep going: one failure must not skip the remaining clean-ups
+                problems.append(f"{label}: {type(e).__name__}: {e}")
         return problems
 
 
@@ -111,7 +111,7 @@ def cleanup(live_client):
     yield registry
     problems = registry.run()
     if problems:
-        print("\nCLEANUP PROBLEMS (remove these by hand):\n  " + "\n  ".join(problems))
+        pytest.fail("Clean-up failed; remove these sandbox records by hand:\n  " + "\n  ".join(problems))
 
 
 @pytest.fixture(scope="module")
@@ -248,37 +248,45 @@ def test_12_update_property(c, ctx):
     assert c.properties.get(prop_uid).extra_notes == "updated by hostfully-python"
 
 
-def test_13_descriptions(c, ctx):
+def test_13_descriptions(c, ctx, cleanup):
     prop_uid = ctx.need("property")
+    cleanup.add("description_fr", "property_descriptions.delete (fr_FR)",
+                lambda: c.property_descriptions.delete(prop_uid, locale="fr_FR"))
     for locale in ("en_US", "fr_FR"):
         show(f"property_descriptions.update ({locale})", c.property_descriptions.update(prop_uid, {
             "locale": locale, "name": NAME, "summary": "A property created by the live tests.",
         }))
     show("property_descriptions.list", c.property_descriptions.list(property_uid=prop_uid))
     c.property_descriptions.delete(prop_uid, locale="fr_FR")
+    cleanup.done("description_fr")
     show("property_descriptions.delete (fr_FR)")
 
 
-def test_14_amenities(c, ctx):
+def test_14_amenities(c, ctx, cleanup):
     prop_uid = ctx.need("property")
     amenity = c.amenities.create({"propertyUid": prop_uid, "amenity": "HAS_TV"})
+    cleanup.add("amenity", f"amenities.delete {amenity.uid}", lambda: c.amenities.delete(amenity.uid))
     show("amenities.create", amenity)
     show("amenities.get", c.amenities.get(amenity.uid))
     show("amenities.list", c.amenities.list(property_uid=prop_uid))
     show("amenities.update", c.amenities.update(amenity.uid, {"description": "Large TV"}))
     c.amenities.delete(amenity.uid)
+    cleanup.done("amenity")
     show("amenities.delete")
 
     custom = c.custom_amenities.create({"name": "Test telescope", "objectType": "PROPERTY", "objectUid": prop_uid})
+    cleanup.add("custom_amenity", f"custom_amenities.delete {custom.uid}", lambda: c.custom_amenities.delete(custom.uid))
     show("custom_amenities.create", custom)
     show("custom_amenities.list", c.custom_amenities.list(object_uid=prop_uid, object_type="PROPERTY"))
     c.custom_amenities.delete(custom.uid)
+    cleanup.done("custom_amenity")
     show("custom_amenities.delete")
 
 
-def test_15_property_rules(c, ctx):
+def test_15_property_rules(c, ctx, cleanup):
     prop_uid = ctx.need("property")
     rule = c.property_rules.create({"propertyUid": prop_uid, "rule": "ALLOWS_PETS", "description": "Small dogs"})
+    cleanup.add("rule", f"property_rules.delete {rule.uid}", lambda: c.property_rules.delete(rule.uid))
     show("property_rules.create", rule)
     show("property_rules.get", c.property_rules.get(rule.uid))
     show("property_rules.list", c.property_rules.list(property_uid=prop_uid))
@@ -286,11 +294,14 @@ def test_15_property_rules(c, ctx):
         "propertyUid": prop_uid, "rule": "ALLOWS_PETS", "description": "Dogs and cats"}))
     show("property_rules.patch", c.property_rules.patch(rule.uid, {"description": "Dogs only"}))
     c.property_rules.delete(rule.uid)
+    cleanup.done("rule")
     show("property_rules.delete")
 
 
-def test_16_rooms(c, ctx):
+def test_16_rooms(c, ctx, cleanup):
     prop_uid = ctx.need("property")
+    cleanup.add("rooms", "rooms.delete (all rooms of the test property)",
+                lambda: [c.rooms.delete(r.uid) for r in c.rooms.list(property_uid=prop_uid).data])
     room = c.rooms.create({"propertyUid": prop_uid, "roomNumber": 1, "roomType": "BEDROOM",
                            "hasPrivateBathroom": True, "bedCounts": {"doubleBed": 1}})
     show("rooms.create", room)
@@ -304,55 +315,67 @@ def test_16_rooms(c, ctx):
     ]}))
     for r in c.rooms.list(property_uid=prop_uid).data:
         c.rooms.delete(r.uid)
+    cleanup.done("rooms")
     show("rooms.delete")
 
 
-def test_17_photos(c, ctx):
+def test_17_photos(c, ctx, cleanup):
     prop_uid = ctx.need("property")
     photo = c.photos.create({"propertyUid": prop_uid, "url": IMAGE_URL, "description": "Logo", "displayOrder": 1})
+    cleanup.add("photo", f"photos.delete {photo.uid}", lambda: c.photos.delete(photo.uid))
     show("photos.create", photo)
     show("photos.list", c.photos.list(property_uid=prop_uid))
     show("photos.update", c.photos.update(photo.uid, {"description": "Logo (updated)", "displayOrder": 1}))
     show("photos.patch", c.photos.patch(photo.uid, {"description": "Logo (patched)"}))
     c.photos.delete(photo.uid)
+    cleanup.done("photo")
     show("photos.delete")
     second = c.photos.create({"propertyUid": prop_uid, "url": IMAGE_URL, "description": "Logo 2", "displayOrder": 2})
+    cleanup.add("photo2", f"photos.delete {second.uid}", lambda: c.photos.delete(second.uid))
     c.photos.delete_all(photo_uids=[second.uid])
+    cleanup.done("photo2")
     show("photos.delete_all")
 
 
-def test_18_channel_links(c, ctx):
+def test_18_channel_links(c, ctx, cleanup):
     prop_uid = ctx.need("property")
     link = c.property_channel_links.create({"propertyUid": prop_uid, "channel": "AIRBNB",
                                             "url": "https://www.airbnb.com/rooms/1"})
+    cleanup.add("link", f"property_channel_links.delete {link.uid}", lambda: c.property_channel_links.delete(link.uid))
     show("property_channel_links.create", link)
     show("property_channel_links.get", c.property_channel_links.get(link.uid))
     show("property_channel_links.list", c.property_channel_links.list(property_uid=prop_uid))
     show("property_channel_links.update", c.property_channel_links.update(link.uid,
                                                                           {"url": "https://www.airbnb.com/rooms/2"}))
     c.property_channel_links.delete(link.uid)
+    cleanup.done("link")
     show("property_channel_links.delete")
 
 
-def test_19_tags_on_property(c, ctx):
+def test_19_tags_on_property(c, ctx, cleanup):
     prop_uid = ctx.need("property")
+    cleanup.add("property_tag", "tags.remove (test property)", lambda: c.tags.remove(
+        tag="hostfully-python-test", object_uid=prop_uid, object_type="PROPERTY"))
     show("tags.set", c.tags.set({"objectType": "PROPERTY", "objectUid": prop_uid, "tags": ["hostfully-python-test"]}))
     tags = c.tags.list(object_uid=prop_uid, object_type="PROPERTY")
     show("tags.list", tags)
     c.tags.remove(tag="hostfully-python-test", object_uid=prop_uid, object_type="PROPERTY")
+    cleanup.done("property_tag")
     show("tags.remove")
 
 
-def test_20_fees(c, ctx):
+def test_20_fees(c, ctx, cleanup):
     prop_uid = ctx.need("property")
     fee = c.fees.create({"propertyUid": prop_uid, "name": "Test fee", "amount": 25, "amountType": "AMOUNT",
                          "taxationRate": 0})
+    cleanup.add("fee", f"fees.delete {fee.uid}", lambda: c.fees.delete(fee.uid))
     show("fees.create", fee)
     show("fees.get", c.fees.get(fee.uid))
     show("fees.list", c.fees.list(property_uid=prop_uid))
     show("fees.update", c.fees.update(fee.uid, {"propertyUid": prop_uid, "name": "Test fee", "amount": 30,
                                                 "amountType": "AMOUNT", "taxationRate": 0}))
     c.fees.delete(fee.uid)
+    cleanup.done("fee")
     show("fees.delete")
 
 
@@ -388,7 +411,7 @@ def test_21b_pricing_rules_update(c, ctx):
     c.property_pricing_rules.update(prop_uid, {"pricingRules": []})
 
 
-def test_22_ownership_and_owner_adjustments(c, ctx):
+def test_22_ownership_and_owner_adjustments(c, ctx, cleanup):
     prop_uid = ctx.need("property")
     show("property_ownership.get", c.property_ownership.get(prop_uid))
     # The first owner may be the agency itself, which the API refuses ("No need to set the owner as yourself").
@@ -407,6 +430,8 @@ def test_22_ownership_and_owner_adjustments(c, ctx):
     adjustment = c.owner_adjustments.create({
         "propertyUid": prop_uid, "name": "Test adjustment", "amount": 10, "currency": "USD",
         "dateAccountedFor": day(0), "taxationRate": 0, "type": "OTHER"})
+    cleanup.add("owner_adjustment", f"owner_adjustments.delete {adjustment.uid}",
+                lambda: c.owner_adjustments.delete(adjustment.uid))
     show("owner_adjustments.create", adjustment)
     show("owner_adjustments.get", c.owner_adjustments.get(adjustment.uid))
     show("owner_adjustments.list", c.owner_adjustments.list(property_uid=prop_uid))
@@ -414,29 +439,34 @@ def test_22_ownership_and_owner_adjustments(c, ctx):
         "propertyUid": prop_uid, "name": "Test adjustment", "amount": 12, "currency": "USD",
         "dateAccountedFor": day(0), "taxationRate": 0, "type": "OTHER"}))
     c.owner_adjustments.delete(adjustment.uid)
+    cleanup.done("owner_adjustment")
     show("owner_adjustments.delete")
     if ctx.get("owner"):
         c.property_ownership.delete(prop_uid)
         show("property_ownership.delete")
 
 
-def test_23_pin_codes(c, ctx):
+def test_23_pin_codes(c, ctx, cleanup):
     prop_uid = ctx.need("property")
     # Despite the UTC in the names, the API rejects a trailing "Z" (spec example: 2026-04-20T11:52:36).
     window = {"startDateTimeUTC": f"{day(300)}T15:00:00", "endDateTimeUTC": f"{day(302)}T11:00:00"}
     pin = c.pin_codes.create({"propertyUid": prop_uid, "pinCode": "1234", "lockType": "OTHER", **window})
+    cleanup.add("pin", f"pin_codes.delete {pin.uid}", lambda: c.pin_codes.delete(pin.uid))
     show("pin_codes.create", pin)
     show("pin_codes.list", c.pin_codes.list(property_uid=prop_uid))
     show("pin_codes.update", c.pin_codes.update(pin.uid, {"propertyUid": prop_uid, "pinCode": "4321",
                                                          "lockType": "OTHER", **window}))
     c.pin_codes.delete(pin.uid)
+    cleanup.done("pin")
     show("pin_codes.delete")
 
 
-def test_24_reviews(c, ctx):
+def test_24_reviews(c, ctx, cleanup):
     prop_uid = ctx.need("property")
     review = {"propertyUid": prop_uid, "author": "Live Test", "title": "Lovely", "content": "Great stay.",
               "date": day(-1), "rating": 5}
+    cleanup.add("reviews", "reviews.delete (all reviews of the test property)",
+                lambda: [c.reviews.delete(r.uid) for r in c.reviews.list(property_uid=prop_uid).data])
     created = c.reviews.create(review)
     show("reviews.create", created)
     show("reviews.get", c.reviews.get(created.uid))
@@ -448,6 +478,7 @@ def test_24_reviews(c, ctx):
     show("reviews.create_bulk", c.reviews.create_bulk({"reviews": [{**review, "title": "Bulk review"}]}))
     for r in c.reviews.list(property_uid=prop_uid).data:
         c.reviews.delete(r.uid)
+    cleanup.done("reviews")
 
 
 def test_25_custom_data(c, ctx, cleanup):
@@ -457,10 +488,13 @@ def test_25_custom_data(c, ctx, cleanup):
     cleanup.add("custom_field", f"custom_data_fields.delete {field.uid}", lambda: c.custom_data_fields.delete(field.uid))
     show("custom_data_fields.create", field)
     show("custom_data_fields.get", c.custom_data_fields.get(field.uid))
+    cleanup.add("custom_data", "custom_data.delete (test property)", lambda: c.custom_data.delete(
+        custom_data_field_uid=field.uid, property_uid=prop_uid))
     show("custom_data.create", c.custom_data.create({"customDataFieldUid": field.uid, "propertyUid": prop_uid,
                                                      "text": "hello"}))
     show("custom_data.list", c.custom_data.list(property_uid=prop_uid))
     c.custom_data.delete(custom_data_field_uid=field.uid, property_uid=prop_uid)
+    cleanup.done("custom_data")
     show("custom_data.delete")
 
 
@@ -522,13 +556,16 @@ def test_33_update_booking(c, ctx):
     show("tags.set (lead)", c.tags.set({"objectType": "LEAD", "objectUid": lead_uid, "tags": ["hostfully-python-test"]}))
 
 
-def test_34_order_adjustments_and_transactions(c, ctx):
+def test_34_order_adjustments_and_transactions(c, ctx, cleanup):
     order_uid = ctx.need("order")
     adjustment = c.order_adjustments.create(order_uid, {"adjustmentType": "FEE", "amount": 5,
                                                         "transactionType": "CHARGE", "note": "live test"})
+    cleanup.add("order_adjustment", f"order_adjustments.delete {adjustment.uid}",
+                lambda: c.order_adjustments.delete(order_uid, adjustment.uid))
     show("order_adjustments.create", adjustment)
     show("order_adjustments.list", c.order_adjustments.list(order_uid))
     c.order_adjustments.delete(order_uid, adjustment.uid)
+    cleanup.done("order_adjustment")
     show("order_adjustments.delete")
     transaction = c.transactions.create({"orderUid": order_uid, "status": "SUCCESS", "type": "SALE",
                                          "amount": 1, "manual": True, "notes": "live test"})
@@ -625,11 +662,12 @@ def test_50_service_provider_and_service(c, ctx, cleanup):
     show("services.update", c.services.update(service.uid, {"description": "Created by the live tests"}))
 
 
-def test_51_jobs(c, ctx):
+def test_51_jobs(c, ctx, cleanup):
     prop_uid, service_uid = ctx.need("property", "service")
     window = {"startLocalDateTime": f"{day(180)}T10:00:00", "endLocalDateTime": f"{day(180)}T12:00:00"}
     job = c.jobs.create({"propertyUid": prop_uid, "serviceUid": service_uid, "status": "NEW", **window,
                          "notes": NAME})
+    cleanup.add("job", f"jobs.delete {job.uid}", lambda: c.jobs.delete(job.uid))
     show("jobs.create", job)
     show("jobs.get", c.jobs.get(job.uid))
     show("jobs.list", c.jobs.list(properties_uids=[prop_uid], from_date=day(179), to_date=day(181),
@@ -638,27 +676,32 @@ def test_51_jobs(c, ctx):
     show("jobs.accept", c.jobs.accept(job.uid))
     show("jobs.mark_as_done", c.jobs.mark_as_done(job.uid))
     c.jobs.delete(job.uid)
+    cleanup.done("job")
     show("jobs.delete")
     second = c.jobs.create({"propertyUid": prop_uid, "serviceUid": service_uid, "status": "NEW", **window})
+    cleanup.add("job2", f"jobs.delete {second.uid}", lambda: c.jobs.delete(second.uid))
     show("jobs.decline", c.jobs.decline(second.uid))
     c.jobs.delete(second.uid)
+    cleanup.done("job2")
 
 
 # =====================================================================================
 # 5. Agency-level objects
 # =====================================================================================
 
-def test_60_webhooks(c, ctx):
+def test_60_webhooks(c, ctx, cleanup):
     agency = ctx.need("agency")
     webhook = c.webhooks.create({"agencyUid": agency, "objectUid": agency, "eventType": "NEW_BOOKING",
                                  "webhookType": "POST_JSON", "callbackUrl": "https://example.com/hostfully-python"})
+    cleanup.add("webhook", f"webhooks.delete {webhook.uid}", lambda: c.webhooks.delete(webhook.uid))
     show("webhooks.create", webhook)
     show("webhooks.get", c.webhooks.get(webhook.uid))
     c.webhooks.delete(webhook.uid)
+    cleanup.done("webhook")
     show("webhooks.delete")
 
 
-def test_61_promo_codes(c, ctx):
+def test_61_promo_codes(c, ctx, cleanup):
     prop_uid = ctx.need("property")
     try:
         promo = create_promo_code(c, prop_uid)
@@ -667,9 +710,11 @@ def test_61_promo_codes(c, ctx):
                              ("DELETE", "/promo-codes/{promoCodeUid}")):
             explain(method, path, f"this API key may not manage promo codes ({e.message})")
         pytest.skip(f"this API key may not manage promo codes: {e.message}")
+    cleanup.add("promo", f"promo_codes.delete {promo.uid}", lambda: c.promo_codes.delete(promo.uid))
     show("promo_codes.create", promo)
     show("promo_codes.get", c.promo_codes.get(promo.uid))
     c.promo_codes.delete(promo.uid)
+    cleanup.done("promo")
     show("promo_codes.delete")
 
 
@@ -730,7 +775,7 @@ def test_71_unit_types_and_units(c, ctx):
         show("units.get", c.units.get(ctx["unit"]))
 
 
-def test_72_group_booking(c, ctx):
+def test_72_group_booking(c, ctx, cleanup):
     hotel_uid, unit_type_uid, agency = ctx.need("hotel", "unit_type", "agency")
     booking = c.group_bookings.create({
         "agencyUid": agency, "propertyUid": hotel_uid, "hotelUid": hotel_uid, "status": "BOOKED", **stay(190),
@@ -738,10 +783,13 @@ def test_72_group_booking(c, ctx):
         "subLeads": [{"propertyUid": unit_type_uid, **({"unitUid": ctx["unit"]} if ctx.get("unit") else {}),
                       **stay(190), "guestInformation": {"email": GUEST_EMAIL, "adultCount": 1}}],
     })
+    cleanup.add("group_booking", f"group_bookings.cancel {booking.group_uid}",
+                lambda: c.group_bookings.cancel(booking.group_uid))
     show("group_bookings.create", booking)
     show("group_bookings.get", c.group_bookings.get(booking.group_uid))
     show("group_bookings.list", c.group_bookings.list(property_uid=hotel_uid))
     show("group_bookings.cancel", c.group_bookings.cancel(booking.group_uid))
+    cleanup.done("group_booking")
 
 
 def test_73_delete_multi_unit(c, ctx, cleanup):
