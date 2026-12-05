@@ -100,6 +100,18 @@ class Cleanup:
         return problems
 
 
+def delete_each(list_records: Callable[[], Any], delete: Callable[[str], Any], label: str) -> None:
+    """Deletes every listed record one by one, carrying on past failures; raises at the end if any failed."""
+    failures = []
+    for record in list_records():
+        try:
+            delete(record.uid)
+        except Exception as e:
+            failures.append(f"{record.uid}: {type(e).__name__}: {e}")
+    if failures:
+        raise RuntimeError(f"{label} could not delete: " + "; ".join(failures))
+
+
 @pytest.fixture(scope="module")
 def ctx() -> Context:
     return Context()
@@ -300,8 +312,8 @@ def test_15_property_rules(c, ctx, cleanup):
 
 def test_16_rooms(c, ctx, cleanup):
     prop_uid = ctx.need("property")
-    cleanup.add("rooms", "rooms.delete (all rooms of the test property)",
-                lambda: [c.rooms.delete(r.uid) for r in c.rooms.list(property_uid=prop_uid).data])
+    cleanup.add("rooms", "rooms.delete (each room of the test property)",
+                lambda: delete_each(lambda: c.rooms.list(property_uid=prop_uid).data, c.rooms.delete, "rooms"))
     room = c.rooms.create({"propertyUid": prop_uid, "roomNumber": 1, "roomType": "BEDROOM",
                            "hasPrivateBathroom": True, "bedCounts": {"doubleBed": 1}})
     show("rooms.create", room)
@@ -465,8 +477,8 @@ def test_24_reviews(c, ctx, cleanup):
     prop_uid = ctx.need("property")
     review = {"propertyUid": prop_uid, "author": "Live Test", "title": "Lovely", "content": "Great stay.",
               "date": day(-1), "rating": 5}
-    cleanup.add("reviews", "reviews.delete (all reviews of the test property)",
-                lambda: [c.reviews.delete(r.uid) for r in c.reviews.list(property_uid=prop_uid).data])
+    cleanup.add("reviews", "reviews.delete (each review of the test property)",
+                lambda: delete_each(lambda: c.reviews.list(property_uid=prop_uid).data, c.reviews.delete, "reviews"))
     created = c.reviews.create(review)
     show("reviews.create", created)
     show("reviews.get", c.reviews.get(created.uid))
