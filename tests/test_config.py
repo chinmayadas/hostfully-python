@@ -38,7 +38,7 @@ def test_settings_defaults():
         # API key is required, so we must provide it
         settings = Settings(api_key="dummy-key")
 
-        assert settings.api_version == "v3.2"
+        assert settings.api_version == "v3.3"
         assert settings.sandbox_mode is False
         assert settings.request_timeout == 30.0
 

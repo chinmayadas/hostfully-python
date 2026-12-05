@@ -77,9 +77,10 @@ VERSIONS: Dict[str, APIVersion] = {
     ),
     "v3.1": APIVersion(name="v3.1", path_prefix="api/v3.1", status=VersionStatus.SUPPORTED),
     "v3.2": APIVersion(name="v3.2", path_prefix="api/v3.2", status=VersionStatus.SUPPORTED),
+    "v3.3": APIVersion(name="v3.3", path_prefix="api/v3.3", status=VersionStatus.SUPPORTED),
 }
 
-LATEST_VERSION = "v3.2"
+LATEST_VERSION = "v3.3"
 DEFAULT_VERSION = LATEST_VERSION
 
 
