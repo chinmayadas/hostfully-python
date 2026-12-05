@@ -11,6 +11,7 @@ All exceptions inherit from a common `HostfullyException` base class, which is
 enhanced to include detailed request information for easier debugging.
 """
 import re
+from http import HTTPStatus
 from typing import Optional, Any
 
 
@@ -98,7 +99,11 @@ class HostfullyException(Exception):
         if not raw_details:
             # SDK-controlled message: the status and reason, plus Hostfully's error code.
             if self.status_code and self.status_code >= 400:
-                reason = getattr(response, "reason_phrase", "") or ""
+                # The standard phrase for the code, not the server's status line (upstream text).
+                try:
+                    reason = HTTPStatus(self.status_code).phrase
+                except ValueError:
+                    reason = ""
                 self.message = f"HTTP {self.status_code} {reason}".strip()
             if self.error_code:
                 self.message = f"{self.message} ({self.error_code})"
