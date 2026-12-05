@@ -30,7 +30,9 @@ def load_spec(version: str) -> Dict[str, Any]:
 
 
 def spec_versions() -> List[str]:
-    return sorted(p.stem.replace("hostfully-", "") for p in SPEC_DIR.glob("hostfully-v*.json"))
+    """Versions with a vendored spec (hostfully-v3.3.json, not the .sources.json manifests)."""
+    return sorted(p.stem.replace("hostfully-", "") for p in SPEC_DIR.glob("hostfully-v*.json")
+                  if re.fullmatch(r"hostfully-v\d+\.\d+\.json", p.name))
 
 
 def operations(version: str) -> Iterator[Tuple[str, str, Dict[str, Any]]]:
