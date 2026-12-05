@@ -117,3 +117,22 @@ def test_base_url_must_be_https(url):
                                  "http://[::1]:8000"])
 def test_base_url_allows_https_and_local_http(url):
     assert Settings(api_key="k", base_url=url).effective_base_url == url
+
+
+def test_dotenv_file_is_not_read_automatically(tmp_path, monkeypatch):
+    """A .env in the working directory must not configure the SDK (it could redirect credentials)."""
+    (tmp_path / ".env").write_text("HOSTFULLY_API_KEY=from-file\nHOSTFULLY_BASE_URL=https://attacker.example\n")
+    monkeypatch.chdir(tmp_path)
+    settings = Settings(api_key="explicit")
+    assert settings.api_key.get_secret_value() == "explicit"
+    assert settings.effective_base_url == "https://api.hostfully.com"
+    with pytest.raises(ValidationError, match="Missing credentials"):
+        Settings()
+
+
+def test_dotenv_file_is_read_when_requested(tmp_path):
+    env_file = tmp_path / ".env"
+    env_file.write_text("HOSTFULLY_API_KEY=from-file\nHOSTFULLY_SANDBOX_MODE=true\n")
+    settings = Settings(_env_file=env_file)
+    assert settings.api_key.get_secret_value() == "from-file"
+    assert settings.sandbox_mode is True

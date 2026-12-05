@@ -1,16 +1,11 @@
 """
-Keeps the offline tests independent of the developer's machine: no `.env`
-file and no HOSTFULLY_* environment variables leak into them. Only the live
-sandbox tests (marked `live`) read local credentials, explicitly.
+Keeps the offline tests independent of the developer's machine: no HOSTFULLY_*
+environment variables leak into them. (The SDK never reads a `.env` file
+unless asked to; only the live sandbox tests, marked `live`, load one.)
 """
 import os
 
 import pytest
-
-from hostfully.config import Settings
-
-# Applied at import time so that module-level Settings(...) in test files are isolated too.
-Settings.model_config["env_file"] = None
 
 
 @pytest.fixture(autouse=True)

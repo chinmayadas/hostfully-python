@@ -59,6 +59,9 @@ A rewrite of the SDK around Hostfully's published OpenAPI definitions.
 
 ### Security
 
+- A `.env` file is no longer read automatically from the working directory,
+  where an unexpected file could redirect credentials. Load one explicitly
+  with `Settings(_env_file=".env")`.
 - `base_url` must use HTTPS, since credentials are sent with every request.
   Plain HTTP is only accepted for localhost.
 - Errors no longer keep credentials: the API key and `Authorization` headers

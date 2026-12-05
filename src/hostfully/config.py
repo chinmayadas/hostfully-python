@@ -18,11 +18,15 @@ LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 class Settings(BaseSettings):
     """
     Manages configuration for the Hostfully API client.
-    Settings are loaded from environment variables by default.
+
+    Settings are read from HOSTFULLY_* environment variables. A `.env` file is
+    only read when asked for explicitly, e.g. ``Settings(_env_file=".env")``:
+    reading one automatically would let any `.env` in an application's working
+    directory redirect where credentials are sent.
     """
     model_config = SettingsConfigDict(
         env_prefix="HOSTFULLY_",
-        env_file=".env",
+        env_file=None,
         env_file_encoding="utf-8",
         case_sensitive=False,
         extra="ignore"

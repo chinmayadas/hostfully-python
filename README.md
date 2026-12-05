@@ -63,7 +63,7 @@ More complete, runnable scripts are in [`examples/`](examples/).
 
 ## Configuration
 
-Settings come from environment variables (or a `.env` file) and can be overridden in code.
+Settings come from `HOSTFULLY_*` environment variables and can be overridden in code. A `.env` file is never read automatically; see [Using a `.env` file](#using-a-env-file).
 
 | Setting           | Environment variable        | Default    | Description |
 | ----------------- | --------------------------- | ---------- | ----------- |
@@ -83,6 +83,18 @@ client = Client(settings=Settings(api_key="...", api_version="v3.2", sandbox_mod
 # Or pass just the credentials; everything else comes from the environment.
 client = Client(api_key="...")
 ```
+
+### Using a `.env` file
+
+The SDK doesn't read `.env` files on its own: an unexpected `.env` in your application's working directory could otherwise change where your credentials are sent. To use one, load it explicitly:
+
+```python
+from hostfully import Client, Settings
+
+client = Client(settings=Settings(_env_file=".env"))
+```
+
+or load it into the environment yourself (for example with [python-dotenv](https://pypi.org/project/python-dotenv/)) before creating the client.
 
 ### Authentication
 
