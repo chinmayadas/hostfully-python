@@ -181,9 +181,9 @@ Hostfully lists group booking creation and cancellation (`group_bookings.create`
 
 ### Error handling
 
-All errors inherit from `HostfullyException` and carry Hostfully's error message (`message`), error code (`error_code`), error UID (`error_uid`, quote it when contacting Hostfully support), the HTTP status (`status_code`), the method and the URL without its query string.
+All errors inherit from `HostfullyException` and carry the HTTP status (`status_code`), Hostfully's error code (`error_code`, e.g. `PRICING_RULE_NAME_REQUIRED`), its error UID (`error_uid`, quote it when contacting Hostfully support), the method and the URL without its query string. By default the message is written by the SDK, e.g. `HTTP 400 Bad Request (PRICING_RULE_NAME_REQUIRED)`.
 
-By default errors keep only these fields, because raw responses can contain guest data. For debugging, `Settings(raw_error_details=True)` also keeps the raw response (`e.response`, with credential headers replaced by `[redacted]`), the error body (`e.body`) and the full URL.
+Errors keep only these fields by default, because Hostfully's free-text messages and raw responses can echo request data such as guest details. For debugging, `Settings(raw_error_details=True)` also uses Hostfully's own message (`e.message`, `e.api_message`) and keeps the raw response (`e.response`, with credential headers replaced by `[redacted]`), the error body (`e.body`) and the full URL.
 
 | Exception | When |
 | --- | --- |

@@ -69,9 +69,10 @@ A rewrite of the SDK around Hostfully's published OpenAPI definitions.
 - Credentials containing control characters (such as line breaks) are
   rejected, credentials stay masked until the request header is set, and
   network errors no longer carry the original httpx error or request.
-- Errors keep only safe fields by default (status, message, error code and
-  UID, method, URL without query string). `raw_error_details=True` keeps the
-  raw response and body for debugging. Validation errors no longer quote the
+- Errors keep only safe fields by default: status, an SDK-written message,
+  Hostfully's error code and UID (only when they look like a code and an ID),
+  method, and the URL without its query string. `raw_error_details=True` uses
+  Hostfully's own message and keeps the raw response and body for debugging. Validation errors no longer quote the
   response values they rejected.
 - Responses that aren't the documented shape, and redirects, raise the new
   `UnexpectedResponseError` instead of returning `None`, an empty list or a
