@@ -71,7 +71,8 @@ def router(httpx_mock: HTTPXMock) -> SpecRouter:
 
 @pytest.fixture
 def client() -> Client:
-    return Client(settings=Settings(api_key="k", api_version=VERSION, base_url="https://api.test", max_retries=0))
+    return Client(settings=Settings(api_key="k", api_version=VERSION, base_url="https://api.test", allow_custom_base_url=True,
+                                    max_retries=0))
 
 
 @pytest.fixture
@@ -155,7 +156,8 @@ def test_group_bookings(router, client):
 
 def test_async_properties(router):
     async def go():
-        settings = Settings(api_key="k", api_version=VERSION, base_url="https://api.test", max_retries=0)
+        settings = Settings(api_key="k", api_version=VERSION, base_url="https://api.test", allow_custom_base_url=True,
+                                    max_retries=0)
         async with AsyncClient(settings=settings) as client:
             return await example("async_properties").run(client, ["prop-1", "prop-2"])
 

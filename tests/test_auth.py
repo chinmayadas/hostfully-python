@@ -53,7 +53,8 @@ def test_api_key_auth_integration_with_client(httpx_mock: HTTPXMock):
 def test_access_token_is_sent_in_authorization_header(httpx_mock: HTTPXMock, monkeypatch):
     monkeypatch.delenv("HOSTFULLY_API_KEY", raising=False)
     httpx_mock.add_response(json={"agencies": []})
-    client = Client(settings=Settings(access_token="Bearer jwt-token", base_url="https://api.test"))
+    client = Client(settings=Settings(access_token="Bearer jwt-token", base_url="https://api.test",
+                                      allow_custom_base_url=True))
     client.agencies.list()
     request = httpx_mock.get_request()
     assert request.headers["Authorization"] == "Bearer jwt-token"
@@ -63,6 +64,7 @@ def test_access_token_is_sent_in_authorization_header(httpx_mock: HTTPXMock, mon
 def test_access_token_argument_overrides_environment_key(httpx_mock: HTTPXMock, monkeypatch):
     monkeypatch.setenv("HOSTFULLY_API_KEY", "env-key")
     monkeypatch.setenv("HOSTFULLY_BASE_URL", "https://api.test")
+    monkeypatch.setenv("HOSTFULLY_ALLOW_CUSTOM_BASE_URL", "true")
     httpx_mock.add_response(json={"agencies": []})
     Client(access_token="token-1").agencies.list()
     assert httpx_mock.get_request().headers["Authorization"] == "token-1"
@@ -71,6 +73,7 @@ def test_access_token_argument_overrides_environment_key(httpx_mock: HTTPXMock, 
 @pytest.mark.asyncio
 async def test_async_client_accepts_access_token(httpx_mock: HTTPXMock, monkeypatch):
     monkeypatch.setenv("HOSTFULLY_BASE_URL", "https://api.test")
+    monkeypatch.setenv("HOSTFULLY_ALLOW_CUSTOM_BASE_URL", "true")
     httpx_mock.add_response(json={"agencies": []})
     async with AsyncClient(access_token="token-2") as client:
         await client.agencies.alist()
@@ -86,3 +89,21 @@ def test_explicit_authorization_header_is_not_overwritten():
 def test_build_auth_requires_credentials():
     with pytest.raises(ValueError):
         build_auth(None, None)
+
+
+def test_explicit_api_key_beats_an_access_token_from_the_environment(httpx_mock: HTTPXMock, monkeypatch):
+    monkeypatch.setenv("HOSTFULLY_ACCESS_TOKEN", "ambient-token")
+    httpx_mock.add_response(json={"agencies": []})
+    Client(api_key="explicit-key").agencies.list()
+    request = httpx_mock.get_request()
+    assert request.headers["X-HOSTFULLY-APIKEY"] == "explicit-key"
+    assert "Authorization" not in request.headers
+
+
+def test_auth_objects_mask_and_refuse_to_pickle_credentials():
+    import pickle
+    for auth in (ApiKeyAuth(SecretStr("value-123")), AccessTokenAuth(SecretStr("value-123"))):
+        assert "value-123" not in repr(auth)
+        assert "value-123" not in repr(vars(auth))
+        with pytest.raises(TypeError, match="cannot be pickled"):
+            pickle.dumps(auth)

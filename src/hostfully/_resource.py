@@ -8,6 +8,7 @@ query parameters, body, response shape) and delegates the HTTP work to
 """
 import datetime as _dt
 import enum
+import re
 from dataclasses import dataclass
 from typing import Any, AsyncIterator, Dict, Iterator, List, Mapping, NamedTuple, Optional, Type
 from urllib.parse import quote
@@ -37,6 +38,8 @@ class ResponseSpec:
     model: Any = None
     key: Optional[str] = None
 
+
+_CONTROL_CHARACTERS = re.compile(r"[\x00-\x1f\x7f]")
 
 NONE = ResponseSpec("none")
 RAW = ResponseSpec("raw")
@@ -105,7 +108,13 @@ class BaseResource:
         if body is not None:
             request["json"] = _encode_body(body)
         if headers:
-            request["headers"] = {k: str(v) for k, v in headers.items() if v is not None}
+            request["headers"] = {}
+            for name, value in headers.items():
+                if value is None:
+                    continue
+                if _CONTROL_CHARACTERS.search(str(value)):
+                    raise ValueError(f"The {name} header contains control characters (such as a line break)")
+                request["headers"][name] = str(value)
         return request
 
     # --- response handling ------------------------------------------------
@@ -167,9 +176,20 @@ class BaseResource:
 
     @staticmethod
     def _wrap_transport_error(e: httpx.HTTPError, method: str, url: str) -> HostfullyException:
+        """
+        A safe SDK error for a network failure. It keeps the failure type but not
+        the httpx exception or its request (whose headers carry credentials), and
+        it only repeats the underlying message for plain connection/timeout errors:
+        protocol errors can quote header values.
+        """
         if isinstance(e, httpx.TimeoutException):
-            return APITimeoutError(http_method=method, url=url)
-        return HostfullyException(f"Network error: {e}", http_method=method, url=url)
+            error: HostfullyException = APITimeoutError(http_method=method, url=url)
+        elif isinstance(e, (httpx.ConnectError, httpx.ReadError, httpx.WriteError, httpx.CloseError)):
+            error = HostfullyException(f"Network error ({type(e).__name__}): {e}", http_method=method, url=url)
+        else:
+            error = HostfullyException(f"Network error ({type(e).__name__})", http_method=method, url=url)
+        error.error_type = type(e).__name__
+        return error
 
     # --- public helpers used by generated code -----------------------------
 
@@ -186,10 +206,13 @@ class BaseResource:
         extra_query: Optional[Mapping[str, Any]] = None,
     ) -> Any:
         request = self._build(path, path_params, query, body, headers, extra_query)
+        failure: Optional[HostfullyException] = None
         try:
             http_response = self._client.request(method, **request)
         except httpx.HTTPError as e:
-            raise self._wrap_transport_error(e, method, request["url"]) from e
+            failure = self._wrap_transport_error(e, method, request["url"])
+        if failure is not None:
+            raise failure  # raised outside the except block: no chained httpx error or request
         return self._finish(http_response, method, response)
 
     async def _arequest(
@@ -205,10 +228,13 @@ class BaseResource:
         extra_query: Optional[Mapping[str, Any]] = None,
     ) -> Any:
         request = self._build(path, path_params, query, body, headers, extra_query)
+        failure: Optional[HostfullyException] = None
         try:
             http_response = await self._client.request(method, **request)
         except httpx.HTTPError as e:
-            raise self._wrap_transport_error(e, method, request["url"]) from e
+            failure = self._wrap_transport_error(e, method, request["url"])
+        if failure is not None:
+            raise failure  # raised outside the except block: no chained httpx error or request
         return self._finish(http_response, method, response)
 
     def _iterate(self, method: str, path: str, *, response: ResponseSpec,

@@ -59,6 +59,8 @@ class HostfullyException(Exception):
         self.response = response
         _redact_credentials(response)
         self.status_code: Optional[int] = getattr(response, "status_code", None)
+        # For network failures: the httpx error type (e.g. "ConnectError"), without its details.
+        self.error_type: Optional[str] = None
         # Hostfully's error identifier; quote it when contacting Hostfully support.
         self.error_uid: Optional[str] = None
         self.body: Any = None

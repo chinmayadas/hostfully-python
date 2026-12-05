@@ -46,7 +46,8 @@ def modules(version: str):
 
 
 def settings(version: str) -> Settings:
-    return Settings(api_key="test-key", api_version=version, base_url=BASE_URL, max_retries=0)
+    return Settings(api_key="test-key", api_version=version, base_url=BASE_URL, allow_custom_base_url=True,
+                    max_retries=0)
 
 
 def make_client(version: str, cls=Client):

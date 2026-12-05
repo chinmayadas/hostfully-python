@@ -15,18 +15,31 @@ import httpx
 from pydantic import SecretStr
 
 
-class ApiKeyAuth(httpx.Auth):
+class _CredentialAuth(httpx.Auth):
+    """Holds a credential as a SecretStr and only unwraps it when setting the header."""
+
+    def __init__(self, secret: SecretStr):
+        self._secret = secret
+
+    def __repr__(self) -> str:
+        return f"{type(self).__name__}(**********)"
+
+    def __reduce__(self):
+        raise TypeError(f"{type(self).__name__} holds a credential and cannot be pickled")
+
+
+class ApiKeyAuth(_CredentialAuth):
     """Adds the ``X-HOSTFULLY-APIKEY`` header to every request."""
 
     def __init__(self, api_key: SecretStr):
-        self.api_key = api_key.get_secret_value()
+        super().__init__(api_key)
 
     def auth_flow(self, request: httpx.Request):
-        request.headers["X-HOSTFULLY-APIKEY"] = self.api_key
+        request.headers["X-HOSTFULLY-APIKEY"] = self._secret.get_secret_value()
         yield request
 
 
-class AccessTokenAuth(httpx.Auth):
+class AccessTokenAuth(_CredentialAuth):
     """
     Sends a partner OAuth access token in the ``Authorization`` header.
 
@@ -36,10 +49,10 @@ class AccessTokenAuth(httpx.Auth):
     """
 
     def __init__(self, access_token: SecretStr):
-        self.access_token = access_token.get_secret_value()
+        super().__init__(access_token)
 
     def auth_flow(self, request: httpx.Request):
-        request.headers.setdefault("Authorization", self.access_token)
+        request.headers.setdefault("Authorization", self._secret.get_secret_value())
         yield request
 
 

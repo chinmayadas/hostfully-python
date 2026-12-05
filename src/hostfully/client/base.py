@@ -14,7 +14,7 @@ from typing import Any, Dict, Optional
 
 from pydantic import SecretStr
 
-from ..config import Settings
+from ..config import Settings, check_base_url, check_credential
 from ..exceptions import APIConfigurationError
 from ..resources import ALL_RESOURCE_NAMES, LatestResources
 from ..versions import APIVersion, get_api_version
@@ -28,20 +28,38 @@ def resolve_settings(
     access_token: Optional[str] = None,
 ) -> Settings:
     """
-    Combines explicit credentials with a Settings object (or the environment).
+    Combines explicit credentials with a Settings object (or the environment),
+    then re-checks the result before any request can be sent.
 
-    Explicit `api_key` / `access_token` arguments only replace the credentials;
-    every other option keeps the value from `settings`, or from the environment
-    when `settings` is omitted.
+    Explicit `api_key` / `access_token` arguments replace the credentials, and
+    an explicit `api_key` also discards an access token picked up from the
+    environment (explicit beats ambient). Every other option keeps the value
+    from `settings`, or from the environment when `settings` is omitted.
+
+    Raises:
+        APIConfigurationError: If the destination or credentials are not acceptable.
     """
-    overrides = {}
+    overrides: Dict[str, Any] = {}
     if api_key is not None:
         overrides["api_key"] = SecretStr(api_key)
+        if access_token is None:
+            overrides["access_token"] = None
     if access_token is not None:
         overrides["access_token"] = SecretStr(access_token)
     if settings is None:
-        return Settings(**{k: v.get_secret_value() for k, v in overrides.items()})
-    return settings.model_copy(update=overrides) if overrides else settings
+        resolved = Settings(**{k: (v.get_secret_value() if isinstance(v, SecretStr) else v)
+                               for k, v in overrides.items()})
+    else:
+        # model_copy skips validation, so everything is checked again below.
+        resolved = settings.model_copy(update=overrides) if overrides else settings
+    for name in ("api_key", "access_token"):
+        secret = getattr(resolved, name)
+        if secret is not None:
+            check_credential(name, secret.get_secret_value())
+    if resolved.api_key is None and resolved.access_token is None:
+        raise APIConfigurationError("Missing credentials: set api_key or access_token.")
+    check_base_url(resolved.effective_base_url, allow_custom=resolved.allow_custom_base_url)
+    return resolved
 
 
 def load_resources(api_version: APIVersion) -> Dict[str, Any]:
