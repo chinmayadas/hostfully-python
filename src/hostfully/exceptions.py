@@ -1,0 +1,145 @@
+"""
+Custom Exception Hierarchy for the Hostfully Python SDK.
+
+This module defines a set of custom exceptions that are raised by the client
+to signal various types of errors. By providing a clear exception hierarchy,
+users of this SDK can write specific `try...except` blocks to handle different
+failure scenarios gracefully, such as authentication failures, rate limiting,
+or server-side issues.
+
+All exceptions inherit from a common `HostfullyException` base class, which is
+enhanced to include detailed request information for easier debugging.
+"""
+import json
+from typing import Optional, Any
+
+
+class HostfullyException(Exception):
+    """
+    Base exception for all errors raised by the hostfully-python SDK.
+
+    This allows users to catch any SDK-specific error with a single
+    `except HostfullyException:` block. It is enhanced to include request
+    context in the error message.
+
+    Attributes:
+        message (str): The primary error message.
+        http_method (str, optional): The HTTP method of the failed request (e.g., 'GET', 'POST').
+        url (str, optional): The full URL of the failed request.
+        response (Any, optional): The raw `httpx` response object, if available.
+    """
+
+    def __init__(
+        self,
+        message: str,
+        http_method: Optional[str] = None,
+        url: Optional[str] = None,
+        response: Optional[Any] = None,
+    ):
+        self.message = message
+        self.http_method = http_method
+        self.url = url
+        self.response = response
+
+        # Attempt to parse a more specific error message from Hostfully's JSON response body.
+        # This provides more context than a generic HTTP status error.
+        try:
+            if response and response.text:
+                error_data = response.json()
+                # Hostfully often returns errors in a {"error": "message"} structure.
+                self.message = error_data.get("error", message)
+        except (json.JSONDecodeError, AttributeError):
+            # If the response is not valid JSON or doesn't have the expected structure,
+            # we'll just stick with the original message.
+            pass
+
+        super().__init__(self.message)
+
+    def __str__(self) -> str:
+        """Provide a detailed error message including the request context for debugging."""
+        if self.http_method and self.url:
+            return f"{self.message}\nRequest: {self.http_method} {self.url}"
+        return self.message
+
+
+class AuthenticationError(HostfullyException):
+    """
+    Raised for authentication or authorization failures (HTTP 401, 403).
+
+    This typically indicates an issue with the provided API key, such as it being
+    invalid, expired, or lacking the necessary permissions for the requested operation.
+    """
+    def __init__(self, message: str = "Authentication failed. Please check your API key.", **kwargs):
+        super().__init__(message, **kwargs)
+
+
+class RateLimitError(HostfullyException):
+    """
+    Raised when the Hostfully API rate limit has been exceeded (HTTP 429).
+
+    The Hostfully API has usage quotas. If you make too many requests in a given
+    timeframe, you will receive this error. The SDK does not automatically handle
+    retries, so this should be caught and handled with a backoff strategy.
+    """
+    def __init__(self, message: str = "API rate limit exceeded. Please wait before making new requests.", **kwargs):
+        super().__init__(message, **kwargs)
+
+
+class InvalidRequestError(HostfullyException):
+    """
+    Raised for client-side errors indicating a problem with the request (HTTP 4xx).
+
+    This corresponds to errors like 400 Bad Request (e.g., invalid parameters,
+    malformed JSON) or 404 Not Found (e.g., requesting a resource with a UID
+    that does not exist). The error message from the API will often contain
+    details about which field was invalid.
+    """
+    def __init__(self, message: str = "The request was invalid or malformed.", **kwargs):
+        super().__init__(message, **kwargs)
+
+
+class ServerError(HostfullyException):
+    """
+    Raised for server-side errors on the Hostfully platform (HTTP 5xx).
+
+    This indicates a problem on Hostfully's end. These errors are often
+    transient and may be resolved by retrying the request after a short delay.
+    """
+    def __init__(self, message: str = "An error occurred on Hostfully's servers.", **kwargs):
+        super().__init__(message, **kwargs)
+
+
+class APITimeoutError(HostfullyException):
+    """
+    Raised when a request to the Hostfully API times out.
+
+    This is a wrapper around `httpx.TimeoutException` to provide a consistent
+    exception type for the SDK user. It indicates a network issue or that the
+    Hostfully API is slow to respond.
+    """
+    def __init__(self, message: str = "The request to the Hostfully API timed out.", **kwargs):
+        super().__init__(message, **kwargs)
+
+
+class APIConfigurationError(HostfullyException):
+    """
+    Raised for configuration-related issues on the client side.
+
+    This error is raised *before* an API request is made if the SDK is
+    misconfigured. Examples include failing to load a required resource module
+    due to an import error or providing an invalid API version format.
+    """
+    def __init__(self, message: str = "The SDK is not configured correctly.", **kwargs):
+        super().__init__(message, **kwargs)
+
+
+class APIVersionMismatchError(HostfullyException):
+    """
+    Raised if the configured API version does not match the account's actual version.
+
+    The Hostfully API is stateful, and an account is locked to a specific version.
+    This exception can be raised if a check reveals a mismatch between the SDK's
+    configuration and the account's state on the Hostfully platform.
+    """
+    def __init__(self, message: str = "Configured API version does not match the account's version.", **kwargs):
+        super().__init__(message, **kwargs)

@@ -1,0 +1,88 @@
+"""
+Unit tests for the configuration module.
+"""
+import os
+import pytest
+from pydantic import ValidationError
+
+from hostfully.config import Settings
+
+def test_settings_load_from_env(monkeypatch):
+    """
+    Tests that the Settings class correctly loads configuration from environment variables.
+    """
+    # Set mock environment variables
+    monkeypatch.setenv("HOSTFULLY_API_KEY", "env-api-key")
+    monkeypatch.setenv("HOSTFULLY_API_VERSION", "v3.1")
+    monkeypatch.setenv("HOSTFULLY_SANDBOX_MODE", "true")
+    monkeypatch.setenv("HOSTFULLY_REQUEST_TIMEOUT", "45.5")
+
+    settings = Settings()
+
+    assert settings.api_key.get_secret_value() == "env-api-key"
+    assert settings.api_version == "v3.1"
+    assert settings.sandbox_mode is True
+    assert settings.request_timeout == 45.5
+
+def test_settings_defaults():
+    """
+    Tests that the Settings class uses the correct default values when no
+    environment variables are set.
+    """
+    # Ensure no relevant env vars are set for this test
+    with pytest.MonkeyPatch.context() as mp:
+        mp.delenv("HOSTFULLY_API_VERSION", raising=False)
+        mp.delenv("HOSTFULLY_SANDBOX_MODE", raising=False)
+        mp.delenv("HOSTFULLY_REQUEST_TIMEOUT", raising=False)
+        
+        # API key is required, so we must provide it
+        settings = Settings(api_key="dummy-key")
+
+        assert settings.api_version == "v3.2"
+        assert settings.sandbox_mode is False
+        assert settings.request_timeout == 30.0
+
+def test_settings_missing_api_key_raises_error():
+    """
+    Tests that a ValidationError is raised if the required HOSTFULLY_API_KEY
+    is not provided either via env or as an argument.
+    """
+    # Ensure the API key env var is not set
+    with pytest.MonkeyPatch.context() as mp:
+        mp.delenv("HOSTFULLY_API_KEY", raising=False)
+        
+        with pytest.raises(ValidationError) as exc_info:
+            Settings()
+        
+        assert "api_key" in str(exc_info.value)
+        assert "Field required" in str(exc_info.value)
+
+def test_settings_override_with_arguments():
+    """
+    Tests that arguments passed during instantiation take precedence over
+    environment variables.
+    """
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setenv("HOSTFULLY_API_KEY", "env-key")
+        mp.setenv("HOSTFULLY_API_VERSION", "v3.0")
+
+        settings = Settings(api_key="arg-key", api_version="v3.1")
+
+        assert settings.api_key.get_secret_value() == "arg-key"
+        assert settings.api_version == "v3.1"
+
+def test_effective_base_url_production():
+    """
+    Tests that the effective_base_url property returns the production URL
+    when sandbox_mode is False.
+    """
+    settings = Settings(api_key="dummy-key", sandbox_mode=False)
+    assert settings.effective_base_url == "https://api.hostfully.com"
+
+def test_effective_base_url_sandbox():
+    """
+    Tests that the effective_base_url property returns the sandbox URL
+    when sandbox_mode is True.
+    """
+    settings = Settings(api_key="dummy-key", sandbox_mode=True)
+    assert settings.effective_base_url == "https://sandbox.hostfully.com"

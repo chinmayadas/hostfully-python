@@ -1,0 +1,57 @@
+# hostfully-python/pyproject.toml
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hostfully-python"
+version = "1.0.15"
+authors = [
+  { name="Chinmaya Das", email="chinmayak.das@gmail.com" },
+]
+description = "A modern, typed, and asynchronous-ready Python client for the Hostfully PMS API."
+readme = "README.md"
+license = { file="LICENSE" }
+requires-python = ">=3.9"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Intended Audience :: Developers",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+dependencies = [
+    "httpx>=0.27.0",
+    "pydantic>=2.7.0",
+    "pydantic-settings>=2.2.0",
+]
+
+[project.urls]
+"Homepage" = "https://github.com/chinmayadas/hostfully-python"
+"Bug Tracker" = "https://github.com/chinmayadas/hostfully-python/issues"
+
+[project.optional-dependencies]
+test = [
+    "pytest>=8.0.0",
+    "pytest-httpx>=0.30.0",
+    "respx>=0.20.0",
+    "pytest-asyncio>=0.21.0"  # Switched from anyio to asyncio
+]
+
+[tool.setuptools]
+# This tells setuptools to find all packages under the 'src' directory
+package-dir = {"" = "src"}
+packages = {find = {where = ["src"]}}
+
+# --- Configuration for Pytest ---
+[tool.pytest.ini_options]
+# Tell pytest to use the asyncio plugin's auto mode.
+# This enables native support for `async def` test functions.
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

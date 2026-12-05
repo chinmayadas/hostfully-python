@@ -1,0 +1,133 @@
+# ==============================================================================
+# Python
+# ==============================================================================
+
+# Byte-compiled / optimized / C extensions
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# C extensions
+*.so
+
+# Distribution / packaging
+build/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+# Usually dist/ but behave nicely
+*.spec
+
+
+# ==============================================================================
+# Virtual Environments
+# ==============================================================================
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak
+venv.bak
+
+
+# ==============================================================================
+# Testing & Coverage Reports
+# ==============================================================================
+
+# Pytest
+.pytest_cache/
+pytestdebug.log
+pytest-html/
+junit/
+
+# Coverage
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.tox/
+
+
+# ==============================================================================
+# Secrets & Credentials
+# ==============================================================================
+
+# Environment variables
+# Never commit your API keys or other secrets!
+.env
+.env.*
+!.env.example
+
+
+# ==============================================================================
+# IDEs & Editors
+# ==============================================================================
+
+# JetBrains IDEs (PyCharm, IntelliJ, etc.)
+.idea/
+
+# VS Code
+.vscode/
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Netbeans
+/nbproject/
+
+# Spyder
+.spyderproject
+.spyproject
+
+
+# ==============================================================================
+# OS-specific files
+# ==============================================================================
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+
+
+# ==============================================================================
+# Logs & Databases
+# ==============================================================================
+*.log
+*.db
+*.sqlite3
+
+
+# ==============================================================================
+# Jupyter Notebook
+# ==============================================================================
+.ipynb_checkpoints
+
+
+# ==============================================================================
+# Sphinx Documentation
+# ==============================================================================
+docs/_build/
