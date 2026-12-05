@@ -17,6 +17,7 @@ Sample requests and responses are built from the spec (see spec_samples.py).
 """
 import asyncio
 import importlib.util
+import inspect
 import warnings
 from typing import Any, Dict, List, Tuple
 from urllib.parse import quote
@@ -62,6 +63,11 @@ def all_operations() -> List[Tuple[str, str, str, Dict[str, Any]]]:
 
 OPERATIONS = all_operations()
 OPERATION_IDS = [f"{v}-{m}-{p}" for v, m, p, _ in OPERATIONS]
+
+
+def call_kwargs(fn, kwargs):
+    """Irreversible operations need confirm=True; everything else is called as built."""
+    return {**kwargs, "confirm": True} if "confirm" in inspect.signature(fn).parameters else kwargs
 
 
 def sdk_operation(version: str, method: str, path: str):
@@ -268,7 +274,8 @@ def test_operation_sync(version, method, path, op, httpx_mock: HTTPXMock):
         args[-1] = payload
 
     client = make_client(version)
-    result = getattr(getattr(client, sdk_op.resource), sdk_op.method)(*args, **kwargs)
+    fn = getattr(getattr(client, sdk_op.resource), sdk_op.method)
+    result = fn(*args, **call_kwargs(fn, kwargs))
 
     check_request(httpx_mock.get_request(), method, expected_path, expected_query, expected_headers, expected_body)
     check_parsed(version, result, kind, key, model_name, body)
@@ -291,7 +298,8 @@ async def test_operation_async(version, method, path, op, httpx_mock: HTTPXMock)
         args[-1] = expected_body
 
     async with make_client(version, AsyncClient) as client:
-        result = await getattr(getattr(client, sdk_op.resource), "a" + sdk_op.method)(*args, **kwargs)
+        fn = getattr(getattr(client, sdk_op.resource), "a" + sdk_op.method)
+        result = await fn(*args, **call_kwargs(fn, kwargs))
 
     check_request(httpx_mock.get_request(), method, expected_path, expected_query, expected_headers, expected_body)
     check_parsed(version, result, kind, key, model_name, body)

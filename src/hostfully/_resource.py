@@ -27,6 +27,7 @@ from .exceptions import (
     UnexpectedResponseError,
 )
 from .models.common import APIListResponse
+from .transport import NO_RETRY
 
 
 @dataclass(frozen=True)
@@ -254,8 +255,11 @@ class BaseResource:
         body: Any = None,
         headers: Optional[Mapping[str, Any]] = None,
         extra_query: Optional[Mapping[str, Any]] = None,
+        retry: bool = True,
     ) -> Any:
         request = self._build(path, path_params, query, body, headers, extra_query)
+        if not retry:
+            request["extensions"] = {NO_RETRY: True}
         failure: Optional[HostfullyException] = None
         try:
             http_response = self._client.request(method, **request)
@@ -276,8 +280,11 @@ class BaseResource:
         body: Any = None,
         headers: Optional[Mapping[str, Any]] = None,
         extra_query: Optional[Mapping[str, Any]] = None,
+        retry: bool = True,
     ) -> Any:
         request = self._build(path, path_params, query, body, headers, extra_query)
+        if not retry:
+            request["extensions"] = {NO_RETRY: True}
         failure: Optional[HostfullyException] = None
         try:
             http_response = await self._client.request(method, **request)
