@@ -62,8 +62,16 @@ A rewrite of the SDK around Hostfully's published OpenAPI definitions.
 - A `.env` file is no longer read automatically from the working directory,
   where an unexpected file could redirect credentials. Load one explicitly
   with `Settings(_env_file=".env")`.
-- `base_url` must use HTTPS, since credentials are sent with every request.
-  Plain HTTP is only accepted for localhost.
+- `base_url` must use HTTPS (plain HTTP only for localhost) and may not
+  contain user info, a query or a fragment. A host other than Hostfully's or
+  localhost needs `allow_custom_base_url=True`. The destination is checked
+  again when the client is built and whenever settings are assigned.
+- Credentials containing control characters (such as line breaks) are
+  rejected, credentials stay masked until the request header is set, and
+  network errors no longer carry the original httpx error or request.
+- Configuration errors raise `APIConfigurationError` without repeating the
+  rejected value. An explicit `api_key` replaces an access token from the
+  environment.
 - Errors no longer keep credentials: the API key and `Authorization` headers
   of the request stored on an exception are replaced with `[redacted]`.
 

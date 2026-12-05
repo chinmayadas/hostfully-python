@@ -71,7 +71,8 @@ Settings come from `HOSTFULLY_*` environment variables and can be overridden in 
 | `access_token`    | `HOSTFULLY_ACCESS_TOKEN`    | *(none)*   | Partner OAuth access token. Takes precedence over `api_key`. |
 | `api_version`     | `HOSTFULLY_API_VERSION`     | `v3.3`     | API version of your account: `v3.0` (deprecated), `v3.1`, `v3.2` or `v3.3`. |
 | `sandbox_mode`    | `HOSTFULLY_SANDBOX_MODE`    | `False`    | Use the sandbox (`https://sandbox-api.hostfully.com`). |
-| `base_url`        | `HOSTFULLY_BASE_URL`        | *(none)*   | Overrides the API host, e.g. for a proxy. Must use `https://` (plain `http://` only for localhost). Takes precedence over `sandbox_mode`. |
+| `base_url`        | `HOSTFULLY_BASE_URL`        | *(none)*   | Overrides the API host, e.g. for a proxy. Must use `https://` (plain `http://` only for localhost), without user info, query or fragment. Takes precedence over `sandbox_mode`. |
+| `allow_custom_base_url` | `HOSTFULLY_ALLOW_CUSTOM_BASE_URL` | `False` | Required for a `base_url` that isn't a Hostfully host or localhost, since your credentials are sent there. |
 | `request_timeout` | `HOSTFULLY_REQUEST_TIMEOUT` | `30.0`     | Request timeout in seconds. |
 | `max_retries`     | `HOSTFULLY_MAX_RETRIES`     | `3`        | Retries on transient failures (see [Retries](#retries-and-rate-limits)). `0` disables. |
 
@@ -101,7 +102,7 @@ or load it into the environment yourself (for example with [python-dotenv](https
 Hostfully supports two kinds of credentials:
 
 * **Agency API key** (premium customers): `Client(api_key="...")`, sent in the `X-HOSTFULLY-APIKEY` header.
-* **Partner OAuth access token** (partner integrations): `Client(access_token="...")`, sent as-is in the `Authorization` header. Obtaining and refreshing the token through Hostfully's [partner OAuth flow](https://dev.hostfully.com/reference/authorizing-integration-as-a-customer) is up to your application. Pass the token in exactly the form Hostfully expects in that header.
+* **Partner OAuth access token** (partner integrations): `Client(access_token="...")`, sent as-is in the `Authorization` header. If both are configured, the access token is used, except that an `api_key` passed explicitly to `Client(...)` replaces an access token taken from the environment. Obtaining and refreshing the token through Hostfully's [partner OAuth flow](https://dev.hostfully.com/reference/authorizing-integration-as-a-customer) is up to your application. Pass the token in exactly the form Hostfully expects in that header.
 
 ## Usage
 

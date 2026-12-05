@@ -28,7 +28,8 @@ BASE = "https://api.test"
 
 
 def client(version: str = "v3.3") -> Client:
-    return Client(settings=Settings(api_key="k", api_version=version, base_url=BASE, max_retries=0))
+    return Client(settings=Settings(api_key="k", api_version=version, base_url=BASE, allow_custom_base_url=True,
+                                    max_retries=0))
 
 
 # --- request encoding -------------------------------------------------------------
@@ -201,3 +202,28 @@ def test_api_errors_do_not_keep_the_api_key(httpx_mock: HTTPXMock):
     with pytest.raises(InvalidRequestError) as info:
         client().leads.get("l1")
     assert info.value.response.request.headers["X-HOSTFULLY-APIKEY"] == "[redacted]"
+
+
+def test_network_errors_do_not_carry_the_request_or_the_api_key(httpx_mock: HTTPXMock):
+    httpx_mock.add_exception(httpx.ConnectError("connection refused"))
+    with pytest.raises(HostfullyException) as info:
+        client().leads.get("l1")
+    error = info.value
+    assert error.__cause__ is None and error.__context__ is None
+    assert error.error_type == "ConnectError"
+    assert "connection refused" in str(error)
+    assert "X-HOSTFULLY-APIKEY" not in repr(vars(error)) and "'k'" not in repr(vars(error))
+
+
+def test_protocol_error_details_are_not_repeated(httpx_mock: HTTPXMock):
+    httpx_mock.add_exception(httpx.LocalProtocolError("Illegal header value b'secret\\r\\n'"))
+    with pytest.raises(HostfullyException) as info:
+        client().leads.get("l1")
+    assert "secret" not in str(info.value)
+    assert info.value.error_type == "LocalProtocolError"
+
+
+def test_header_arguments_with_control_characters_are_rejected():
+    with pytest.raises(ValueError, match="control characters") as info:
+        client().version.get(authorization="id:secret\r\nX-Injected: 1")
+    assert "secret" not in str(info.value)
