@@ -85,4 +85,14 @@ def test_effective_base_url_sandbox():
     when sandbox_mode is True.
     """
     settings = Settings(api_key="dummy-key", sandbox_mode=True)
-    assert settings.effective_base_url == "https://sandbox.hostfully.com"
+    assert settings.effective_base_url == "https://sandbox-api.hostfully.com"
+
+
+def test_base_url_override_takes_precedence():
+    settings = Settings(api_key="dummy-key", sandbox_mode=True, base_url="https://proxy.example.com/")
+    assert settings.effective_base_url == "https://proxy.example.com"
+
+
+def test_base_url_from_env(monkeypatch):
+    monkeypatch.setenv("HOSTFULLY_BASE_URL", "http://localhost:8080")
+    assert Settings(api_key="dummy-key").effective_base_url == "http://localhost:8080"

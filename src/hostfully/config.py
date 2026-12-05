@@ -1,10 +1,17 @@
 """
 Manages configuration for the Hostfully API client.
 """
+from typing import Optional
+
 from pydantic import Field, SecretStr, computed_field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from .versions import DEFAULT_VERSION, VERSIONS, VersionStatus, normalize_version, supported_versions
+
+PRODUCTION_BASE_URL = "https://api.hostfully.com"
+# The sandbox host named in the v3.2+ API reference.
+SANDBOX_BASE_URL = "https://sandbox-api.hostfully.com"
+
 
 class Settings(BaseSettings):
     """
@@ -34,6 +41,10 @@ class Settings(BaseSettings):
         False,
         description="If True, uses the sandbox URL."
     )
+    base_url: Optional[str] = Field(
+        None,
+        description="Overrides the API host (e.g. for a proxy). Takes precedence over sandbox_mode.",
+    )
     request_timeout: float = Field(
         30.0,
         description="Default timeout for API requests in seconds."
@@ -58,7 +69,9 @@ class Settings(BaseSettings):
     @computed_field
     @property
     def effective_base_url(self) -> str:
-        """Returns the correct base URL based on sandbox_mode."""
+        """Returns the API host: base_url if set, else the sandbox or production host."""
+        if self.base_url:
+            return self.base_url.rstrip("/")
         if self.sandbox_mode:
-            return "https://sandbox.hostfully.com"
-        return "https://api.hostfully.com"
+            return SANDBOX_BASE_URL
+        return PRODUCTION_BASE_URL

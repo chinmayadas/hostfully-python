@@ -66,7 +66,7 @@ def test_client_uses_correct_base_url_sandbox(monkeypatch):
 
     settings = Settings(api_key="test-key") # sandbox_mode will be loaded from env
     client = Client(settings=settings)
-    assert str(client._client.base_url) == "https://sandbox.hostfully.com"
+    assert str(client._client.base_url) == "https://sandbox-api.hostfully.com"
 
 def test_client_sends_api_key_header(httpx_mock: HTTPXMock, monkeypatch):
     """

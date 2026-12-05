@@ -67,6 +67,7 @@ The SDK is configured primarily through environment variables, but these can be 
 | `api_key`         | `HOSTFULLY_API_KEY`         | **Required** | Your Hostfully Agency API Key.                        |
 | `api_version`     | `HOSTFULLY_API_VERSION`     | `v3.2`       | The target API version (`v3.0`, `v3.1`, `v3.2`).      |
 | `sandbox_mode`    | `HOSTFULLY_SANDBOX_MODE`    | `False`      | Set to `True` to use the sandbox environment.         |
+| `base_url`        | `HOSTFULLY_BASE_URL`        | *(none)*     | Overrides the API host, e.g. for a proxy. Takes precedence over `sandbox_mode`. |
 | `request_timeout` | `HOSTFULLY_REQUEST_TIMEOUT` | `30.0`       | Default timeout in seconds for API requests.          |
 | `max_retries`     | `HOSTFULLY_MAX_RETRIES`     | `3`          | Retries on transient failures (see [Retries](#retries-and-rate-limiting)). `0` disables. |
 

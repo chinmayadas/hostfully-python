@@ -73,7 +73,7 @@ async def test_async_client_uses_correct_base_url_sandbox(monkeypatch):
     async_client = AsyncClient(settings=settings)
     
     # FIX: The httpx client's base_url does NOT include a trailing slash.
-    assert str(async_client._client.base_url) == "https://sandbox.hostfully.com"
+    assert str(async_client._client.base_url) == "https://sandbox-api.hostfully.com"
     await async_client.aclose()
 
 async def test_async_client_sends_api_key_header(httpx_mock: HTTPXMock, monkeypatch):
