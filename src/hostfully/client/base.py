@@ -93,7 +93,7 @@ class BaseHostfullyClient(LatestResources):
         self._version = self.api_version.name
         self._resources = load_resources(self.api_version)
         for name, resource_class in self._resources.items():
-            setattr(self, name, resource_class(self._client, self._version))
+            setattr(self, name, resource_class(self._client, self._version, settings.raw_error_details))
 
     def __getattr__(self, name: str) -> Any:
         """

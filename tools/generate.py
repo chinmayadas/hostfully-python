@@ -395,9 +395,10 @@ class Op:
                 return "list", item, key, f"APIListResponse[{item}]"
             if "$ref" in prop:
                 model = py_type(prop, "m.")
-                return "unwrap", model, key, model
+                # None when the API answers with an empty body or a null value.
+                return "unwrap", model, key, f"Optional[{model}]"
         model = "m." + class_name(wrapper_name)
-        return "model", model, None, model
+        return "model", model, None, f"Optional[{model}]"
 
     def body(self) -> Optional[Tuple[str, bool]]:
         body = self.op.get("requestBody")

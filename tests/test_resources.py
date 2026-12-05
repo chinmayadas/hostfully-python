@@ -11,6 +11,7 @@ import pytest
 from pytest_httpx import HTTPXMock
 
 from hostfully import (
+    UnexpectedResponseError,
     APITimeoutError,
     AuthenticationError,
     Client,
@@ -102,14 +103,22 @@ def test_guest_preferred_locale_is_a_string(httpx_mock: HTTPXMock):
     assert lead.guest_information.preferred_locale == "en_us"
 
 
-def test_missing_wrapper_key_returns_none(httpx_mock: HTTPXMock):
+def test_missing_wrapper_key_is_an_unexpected_response(httpx_mock: HTTPXMock):
     httpx_mock.add_response(json={})
+    with pytest.raises(UnexpectedResponseError, match="no 'lead' field"):
+        client().leads.get("l1")
+
+
+def test_empty_body_or_null_value_returns_none(httpx_mock: HTTPXMock):
+    httpx_mock.add_response(content=b"")
+    httpx_mock.add_response(json={"lead": None})
+    assert client().leads.get("l1") is None
     assert client().leads.get("l1") is None
 
 
 def test_malformed_response_raises_hostfully_exception(httpx_mock: HTTPXMock):
     httpx_mock.add_response(content=b"<html>not json</html>")
-    with pytest.raises(HostfullyException, match="Failed to parse API response"):
+    with pytest.raises(UnexpectedResponseError, match="not valid JSON"):
         client().leads.get("l1")
 
 
@@ -197,10 +206,26 @@ def test_resources_appear_in_the_version_that_introduced_them(version, available
         assert not hasattr(older, name)
 
 
-def test_api_errors_do_not_keep_the_api_key(httpx_mock: HTTPXMock):
-    httpx_mock.add_response(status_code=404, json={"apiErrorMessage": "Not found"})
+def test_api_errors_keep_only_safe_fields_by_default(httpx_mock: HTTPXMock):
+    httpx_mock.add_response(status_code=404, json={"uid": "e1", "apiErrorMessage": "Not found",
+                                                   "guest": "jane@example.com"})
     with pytest.raises(InvalidRequestError) as info:
-        client().leads.get("l1")
+        client().leads.list(agency_uid="a1", lead_uids=["guest-lead"])
+    error = info.value
+    assert (error.status_code, error.message, error.error_uid) == (404, "Not found", "e1")
+    assert error.response is None and error.body is None
+    assert error.url == f"{BASE}/api/v3.3/leads"          # no query string
+    assert "jane@example.com" not in repr(vars(error)) and "guest-lead" not in str(error)
+
+
+def test_raw_error_details_are_opt_in_and_still_redacted(httpx_mock: HTTPXMock):
+    httpx_mock.add_response(status_code=404, json={"apiErrorMessage": "Not found"})
+    settings = Settings(api_key="k", base_url=BASE, allow_custom_base_url=True, max_retries=0,
+                        raw_error_details=True)
+    with pytest.raises(InvalidRequestError) as info:
+        Client(settings=settings).leads.list(agency_uid="a1")
+    assert info.value.body == {"apiErrorMessage": "Not found"}
+    assert info.value.url.endswith("/api/v3.3/leads?agencyUid=a1")
     assert info.value.response.request.headers["X-HOSTFULLY-APIKEY"] == "[redacted]"
 
 
@@ -227,3 +252,59 @@ def test_header_arguments_with_control_characters_are_rejected():
     with pytest.raises(ValueError, match="control characters") as info:
         client().version.get(authorization="id:secret\r\nX-Injected: 1")
     assert "secret" not in str(info.value)
+
+
+# --- response integrity ---------------------------------------------------------------
+
+def test_validation_errors_do_not_repeat_response_data(httpx_mock: HTTPXMock):
+    httpx_mock.add_response(json={"lead": {"uid": "l1", "checkInZonedDateTime": "jane@example.com"}})
+    with pytest.raises(UnexpectedResponseError) as info:
+        client().leads.get("l1")
+    error = info.value
+    assert "checkInZonedDateTime" in str(error)
+    assert "jane@example.com" not in str(error) and "jane@example.com" not in repr(error.validation_errors)
+    assert error.__cause__ is None and error.__context__ is None
+
+
+@pytest.mark.parametrize("body", [{"leads": "nope"}, {"leads": [], "_paging": "oops"},
+                                  {"leads": [], "_metadata": [1]}, ["not", "an", "object"]])
+def test_wrong_list_shapes_are_unexpected_responses(httpx_mock: HTTPXMock, body):
+    httpx_mock.add_response(json=body)
+    with pytest.raises(UnexpectedResponseError):
+        client().leads.list(agency_uid="a1")
+
+
+@pytest.mark.parametrize("status", [301, 302, 307])
+def test_redirects_are_not_treated_as_success(httpx_mock: HTTPXMock, status):
+    httpx_mock.add_response(status_code=status, headers={"Location": "https://elsewhere.example/"})
+    with pytest.raises(UnexpectedResponseError, match=f"HTTP {status}"):
+        client().leads.get("l1")
+
+
+# --- request integrity ----------------------------------------------------------------
+
+@pytest.mark.parametrize("value", [".", "..", ""])
+def test_dot_segments_cannot_change_the_route(value):
+    with pytest.raises(ValueError, match="Invalid value for path parameter"):
+        client().leads.get(value)
+
+
+def test_documented_parameters_win_over_extra_query(httpx_mock: HTTPXMock):
+    httpx_mock.add_response(json={"leads": []})
+    client().leads.list(agency_uid="a1", cursor="real", extra_query={"agencyUid": "other", "_cursor": "fake"})
+    params = httpx_mock.get_request().url.params
+    assert params["agencyUid"] == "a1" and params["_cursor"] == "real"
+
+
+def test_list_all_rejects_a_cursor_in_extra_query():
+    with pytest.raises(ValueError, match="_cursor is managed by list_all"):
+        client().leads.list_all(agency_uid="a1", extra_query={"_cursor": "x"})
+
+
+def test_list_all_stops_on_a_repeated_cursor(httpx_mock: HTTPXMock):
+    httpx_mock.add_response(json={"leads": [{"uid": "1"}], "_paging": {"_nextCursor": "c1"}})
+    httpx_mock.add_response(json={"leads": [{"uid": "2"}], "_paging": {"_nextCursor": "c2"}})
+    httpx_mock.add_response(json={"leads": [{"uid": "3"}], "_paging": {"_nextCursor": "c1"}})
+    with pytest.raises(UnexpectedResponseError, match="cursor it had already returned"):
+        client().leads.list_all(agency_uid="a1")
+    assert len(httpx_mock.get_requests()) == 3

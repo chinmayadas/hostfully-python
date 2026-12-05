@@ -73,6 +73,7 @@ Settings come from `HOSTFULLY_*` environment variables and can be overridden in 
 | `sandbox_mode`    | `HOSTFULLY_SANDBOX_MODE`    | `False`    | Use the sandbox (`https://sandbox-api.hostfully.com`). |
 | `base_url`        | `HOSTFULLY_BASE_URL`        | *(none)*   | Overrides the API host, e.g. for a proxy. Must use `https://` (plain `http://` only for localhost), without user info, query or fragment. Takes precedence over `sandbox_mode`. |
 | `allow_custom_base_url` | `HOSTFULLY_ALLOW_CUSTOM_BASE_URL` | `False` | Required for a `base_url` that isn't a Hostfully host or localhost, since your credentials are sent there. |
+| `raw_error_details` | `HOSTFULLY_RAW_ERROR_DETAILS` | `False` | Keep the raw response, body and full URL on errors (they may contain guest data). |
 | `request_timeout` | `HOSTFULLY_REQUEST_TIMEOUT` | `30.0`     | Request timeout in seconds. |
 | `max_retries`     | `HOSTFULLY_MAX_RETRIES`     | `3`        | Retries on transient failures (see [Retries](#retries-and-rate-limits)). `0` disables. |
 
@@ -178,7 +179,9 @@ Hostfully lists group booking creation and cancellation (`group_bookings.create`
 
 ### Error handling
 
-All errors inherit from `HostfullyException` and carry Hostfully's error message, its error UID (quote it when contacting Hostfully support) and the HTTP status. The request kept on an error (`e.response.request`) has its credential headers replaced with `[redacted]`, so logging or reporting errors never records your key.
+All errors inherit from `HostfullyException` and carry Hostfully's error message (`message`), error code (`error_code`), error UID (`error_uid`, quote it when contacting Hostfully support), the HTTP status (`status_code`), the method and the URL without its query string.
+
+By default errors keep only these fields, because raw responses can contain guest data. For debugging, `Settings(raw_error_details=True)` also keeps the raw response (`e.response`, with credential headers replaced by `[redacted]`), the error body (`e.body`) and the full URL.
 
 | Exception | When |
 | --- | --- |
@@ -188,6 +191,7 @@ All errors inherit from `HostfullyException` and carry Hostfully's error message
 | `RateLimitError` | 429 |
 | `ServerError` | 5xx |
 | `APITimeoutError` | The request timed out |
+| `UnexpectedResponseError` | A redirect, or a response that isn't the documented shape (`validation_errors` lists the failing fields, without their values) |
 | `UnsupportedAPIVersionError` | Unknown or removed API version |
 
 ```python
