@@ -6,7 +6,8 @@ import pytest
 from pydantic import SecretStr
 from pytest_httpx import HTTPXMock
 
-from hostfully.auth import ApiKeyAuth
+from hostfully import AsyncClient, Client, Settings
+from hostfully.auth import AccessTokenAuth, ApiKeyAuth, build_auth
 
 def test_api_key_auth_adds_header():
     """
@@ -45,3 +46,43 @@ def test_api_key_auth_integration_with_client(httpx_mock: HTTPXMock):
     assert len(sent_requests) == 1
     assert "X-HOSTFULLY-APIKEY" in sent_requests[0].headers
     assert sent_requests[0].headers["X-HOSTFULLY-APIKEY"] == api_key
+
+# --- partner access tokens --------------------------------------------------------
+
+
+def test_access_token_is_sent_in_authorization_header(httpx_mock: HTTPXMock, monkeypatch):
+    monkeypatch.delenv("HOSTFULLY_API_KEY", raising=False)
+    httpx_mock.add_response(json={"agencies": []})
+    client = Client(settings=Settings(access_token="Bearer jwt-token", base_url="https://api.test"))
+    client.agencies.list()
+    request = httpx_mock.get_request()
+    assert request.headers["Authorization"] == "Bearer jwt-token"
+    assert "X-HOSTFULLY-APIKEY" not in request.headers
+
+
+def test_access_token_argument_overrides_environment_key(httpx_mock: HTTPXMock, monkeypatch):
+    monkeypatch.setenv("HOSTFULLY_API_KEY", "env-key")
+    monkeypatch.setenv("HOSTFULLY_BASE_URL", "https://api.test")
+    httpx_mock.add_response(json={"agencies": []})
+    Client(access_token="token-1").agencies.list()
+    assert httpx_mock.get_request().headers["Authorization"] == "token-1"
+
+
+@pytest.mark.asyncio
+async def test_async_client_accepts_access_token(httpx_mock: HTTPXMock, monkeypatch):
+    monkeypatch.setenv("HOSTFULLY_BASE_URL", "https://api.test")
+    httpx_mock.add_response(json={"agencies": []})
+    async with AsyncClient(access_token="token-2") as client:
+        await client.agencies.alist()
+    assert httpx_mock.get_request().headers["Authorization"] == "token-2"
+
+
+def test_explicit_authorization_header_is_not_overwritten():
+    auth = AccessTokenAuth(SecretStr("token"))
+    request = httpx.Request("GET", "https://api.test/api/version", headers={"Authorization": "id:secret"})
+    assert next(auth.auth_flow(request)).headers["Authorization"] == "id:secret"
+
+
+def test_build_auth_requires_credentials():
+    with pytest.raises(ValueError):
+        build_auth(None, None)

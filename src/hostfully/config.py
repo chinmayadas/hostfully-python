@@ -3,7 +3,7 @@ Manages configuration for the Hostfully API client.
 """
 from typing import Optional
 
-from pydantic import Field, SecretStr, computed_field, field_validator
+from pydantic import Field, SecretStr, computed_field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from .versions import DEFAULT_VERSION, VERSIONS, VersionStatus, normalize_version, supported_versions
@@ -26,10 +26,18 @@ class Settings(BaseSettings):
         extra="ignore"
     )
 
-    # Authentication
-    api_key: SecretStr = Field(
-       ...,
-        description="Hostfully Agency API Key."
+    # Authentication: an agency API key (premium customers) or a partner OAuth
+    # access token. One of them is required.
+    api_key: Optional[SecretStr] = Field(
+        None,
+        description="Hostfully agency API key, sent in the X-HOSTFULLY-APIKEY header.",
+    )
+    access_token: Optional[SecretStr] = Field(
+        None,
+        description=(
+            "Partner OAuth access token, sent as-is in the Authorization header. "
+            "Takes precedence over api_key."
+        ),
     )
 
     # API Behavior
@@ -65,6 +73,15 @@ class Settings(BaseSettings):
                 f"Supported versions: {', '.join(supported_versions())}."
             )
         return name
+
+    @model_validator(mode="after")
+    def _require_credentials(self) -> "Settings":
+        if self.api_key is None and self.access_token is None:
+            raise ValueError(
+                "Missing credentials: set api_key (HOSTFULLY_API_KEY) for an agency API key, "
+                "or access_token (HOSTFULLY_ACCESS_TOKEN) for a partner integration."
+            )
+        return self
 
     @computed_field
     @property

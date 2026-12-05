@@ -50,12 +50,12 @@ def test_settings_missing_api_key_raises_error():
     # Ensure the API key env var is not set
     with pytest.MonkeyPatch.context() as mp:
         mp.delenv("HOSTFULLY_API_KEY", raising=False)
+        mp.delenv("HOSTFULLY_ACCESS_TOKEN", raising=False)
         
         with pytest.raises(ValidationError) as exc_info:
             Settings()
         
-        assert "api_key" in str(exc_info.value)
-        assert "Field required" in str(exc_info.value)
+        assert "Missing credentials" in str(exc_info.value)
 
 def test_settings_override_with_arguments():
     """

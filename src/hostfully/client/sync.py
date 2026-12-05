@@ -5,7 +5,7 @@ from typing import Optional
 
 import httpx
 
-from ..auth import ApiKeyAuth
+from ..auth import build_auth
 from ..config import Settings
 from ..transport import RetryTransport
 from .base import BaseHostfullyClient, resolve_settings
@@ -23,7 +23,13 @@ class Client(BaseHostfullyClient):
         ...     prop = client.properties.get(uid="PROPERTY_UID")
     """
 
-    def __init__(self, api_key: Optional[str] = None, settings: Optional[Settings] = None):
+    def __init__(
+        self,
+        api_key: Optional[str] = None,
+        settings: Optional[Settings] = None,
+        *,
+        access_token: Optional[str] = None,
+    ):
         """
         Initializes the synchronous client.
 
@@ -33,11 +39,13 @@ class Client(BaseHostfullyClient):
                 other options still come from `settings` or the environment.
             settings (Optional): A pre-configured Settings object. If not
                 provided, settings are loaded from environment variables.
+            access_token (Optional): A partner OAuth access token, sent in the
+                Authorization header instead of an API key.
         """
-        resolved_settings = resolve_settings(api_key, settings)
+        resolved_settings = resolve_settings(api_key, settings, access_token)
         client = httpx.Client(
             base_url=resolved_settings.effective_base_url,
-            auth=ApiKeyAuth(resolved_settings.api_key),
+            auth=build_auth(resolved_settings.api_key, resolved_settings.access_token),
             timeout=resolved_settings.request_timeout,
             transport=RetryTransport(
                 httpx.HTTPTransport(), max_retries=resolved_settings.max_retries

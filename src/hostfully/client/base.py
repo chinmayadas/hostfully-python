@@ -22,18 +22,26 @@ from ..versions import APIVersion, get_api_version
 logger = logging.getLogger(__name__)
 
 
-def resolve_settings(api_key: Optional[str], settings: Optional[Settings]) -> Settings:
+def resolve_settings(
+    api_key: Optional[str],
+    settings: Optional[Settings],
+    access_token: Optional[str] = None,
+) -> Settings:
     """
-    Combines an explicit API key with a Settings object (or the environment).
+    Combines explicit credentials with a Settings object (or the environment).
 
-    An explicit `api_key` only replaces the key; every other option keeps the
-    value from `settings`, or from the environment when `settings` is omitted.
+    Explicit `api_key` / `access_token` arguments only replace the credentials;
+    every other option keeps the value from `settings`, or from the environment
+    when `settings` is omitted.
     """
-    if api_key is None:
-        return settings or Settings()
+    overrides = {}
+    if api_key is not None:
+        overrides["api_key"] = SecretStr(api_key)
+    if access_token is not None:
+        overrides["access_token"] = SecretStr(access_token)
     if settings is None:
-        return Settings(api_key=api_key)
-    return settings.model_copy(update={"api_key": SecretStr(api_key)})
+        return Settings(**{k: v.get_secret_value() for k, v in overrides.items()})
+    return settings.model_copy(update=overrides) if overrides else settings
 
 
 def load_resources(api_version: APIVersion) -> Dict[str, Any]:
