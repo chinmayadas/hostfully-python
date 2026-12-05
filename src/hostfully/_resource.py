@@ -177,7 +177,8 @@ class BaseResource:
                 },
                 "metadata": metadata,
             }
-            return TypeAdapter(APIListResponse[spec.model]).validate_python(page)
+            page_type = APIListResponse[spec.model]  # type: ignore[name-defined]  # item type known at runtime
+            return TypeAdapter(page_type).validate_python(page)
         raise ValueError(f"unknown response kind: {spec.kind}")
 
     def _safe_url(self, url: httpx.URL) -> str:

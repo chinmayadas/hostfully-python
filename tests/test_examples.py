@@ -9,12 +9,11 @@ sequence of API calls the example makes.
 import asyncio
 import datetime
 import importlib
-import json
 import os
 import re
 import subprocess
 import sys
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Tuple
 
 import httpx
 import pytest

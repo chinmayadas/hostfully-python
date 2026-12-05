@@ -8,7 +8,7 @@ import httpx
 from pydantic import Field, SecretStr, ValidationInfo, computed_field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from .exceptions import APIConfigurationError
+from .exceptions import APIConfigurationError, UnsupportedAPIVersionError
 from .versions import DEFAULT_VERSION, VERSIONS, VersionStatus, normalize_version, supported_versions
 
 PRODUCTION_BASE_URL = "https://api.hostfully.com"
@@ -139,7 +139,7 @@ class Settings(BaseSettings):
         name = normalize_version(str(value))
         version = VERSIONS.get(name)
         if version is None or version.status is VersionStatus.REMOVED:
-            raise ValueError(
+            raise UnsupportedAPIVersionError(
                 f"Unsupported Hostfully API version '{value}'. "
                 f"Supported versions: {', '.join(supported_versions())}."
             )
@@ -163,7 +163,7 @@ class Settings(BaseSettings):
             raw = raw.strip()
             if not raw:
                 return None  # an empty credential counts as missing
-            return SecretStr(check_credential(info.field_name, raw))
+            return SecretStr(check_credential(info.field_name or "credential", raw))
         return value
 
     @model_validator(mode="after")
@@ -177,7 +177,7 @@ class Settings(BaseSettings):
             check_base_url(self.base_url, allow_custom=self.allow_custom_base_url)
         return self
 
-    @computed_field
+    @computed_field  # type: ignore[prop-decorator]  # the pattern pydantic documents
     @property
     def effective_base_url(self) -> str:
         """Returns the API host: base_url if set, else the sandbox or production host."""

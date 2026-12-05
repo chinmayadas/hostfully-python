@@ -4,7 +4,6 @@ Tests for the API version registry and the deprecation policy.
 import warnings
 
 import pytest
-from pydantic import ValidationError
 from pytest_httpx import HTTPXMock
 
 from hostfully import AsyncClient, Client, HostfullyDeprecationWarning, Settings, UnsupportedAPIVersionError
@@ -24,7 +23,7 @@ def test_settings_accept_unprefixed_version():
 
 
 def test_settings_reject_unknown_version():
-    with pytest.raises(ValidationError, match="Unsupported Hostfully API version 'v9.9'"):
+    with pytest.raises(UnsupportedAPIVersionError, match="Unsupported Hostfully API version 'v9.9'"):
         Settings(api_key="k", api_version="v9.9")
 
 
@@ -62,7 +61,7 @@ def test_removed_version_raises(monkeypatch):
 
     with pytest.raises(UnsupportedAPIVersionError, match="no longer supported.*Upgrade to v3.1"):
         get_api_version("v3.0")
-    with pytest.raises(ValidationError):
+    with pytest.raises(UnsupportedAPIVersionError):
         Settings(api_key="k", api_version="v3.0")
     assert "v3.0" not in versions.supported_versions()
 
@@ -75,3 +74,10 @@ def test_v30_requests_use_the_api_v3_prefix(httpx_mock: HTTPXMock):
     with pytest.warns(HostfullyDeprecationWarning):
         client = Client(settings=settings)
     client.agencies.list()
+
+
+@pytest.mark.parametrize("client_class", [Client, AsyncClient])
+def test_clients_raise_the_documented_error_for_unknown_versions(client_class, monkeypatch):
+    monkeypatch.setenv("HOSTFULLY_API_VERSION", "v4.7")
+    with pytest.raises(UnsupportedAPIVersionError):
+        client_class(api_key="k")

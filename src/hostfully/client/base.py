@@ -47,8 +47,9 @@ def resolve_settings(
     if access_token is not None:
         overrides["access_token"] = SecretStr(access_token)
     if settings is None:
-        resolved = Settings(**{k: (v.get_secret_value() if isinstance(v, SecretStr) else v)
-                               for k, v in overrides.items()})
+        init_kwargs: Dict[str, Any] = {k: (v.get_secret_value() if isinstance(v, SecretStr) else v)
+                                       for k, v in overrides.items()}
+        resolved = Settings(**init_kwargs)
     else:
         # model_copy skips validation, so everything is checked again below.
         resolved = settings.model_copy(update=overrides) if overrides else settings

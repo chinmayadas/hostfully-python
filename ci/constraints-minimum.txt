@@ -1,0 +1,8 @@
+# The oldest versions hostfully-python declares support for.
+# CI installs these with: pip install -e ".[test]" -c ci/constraints-minimum.txt
+httpx==0.28.0
+pydantic==2.7.0
+pydantic-settings==2.2.0
+pytest==8.2.0
+pytest-httpx==0.35.0
+pytest-asyncio==0.24.0

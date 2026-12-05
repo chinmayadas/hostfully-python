@@ -2,7 +2,6 @@
 Unit tests for the custom exceptions module.
 """
 import httpx
-import pytest
 
 from hostfully.exceptions import AuthenticationError, HostfullyException, InvalidRequestError
 
