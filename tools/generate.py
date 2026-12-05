@@ -14,6 +14,7 @@ Usage:
     python tools/generate.py           # regenerate everything
     python tools/generate.py --check   # exit 1 if the generated files are stale
 """
+import ast
 import json
 import keyword
 import re
@@ -76,6 +77,28 @@ BASEMODEL_ATTRS = {
 }
 
 
+class GenerationError(Exception):
+    """The spec would produce invalid or ambiguous Python; generation stops instead of emitting it."""
+
+
+ASCII_IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+# Names generated code relies on at module level; a schema may not take them.
+MODULE_RESERVED = {
+    "Any", "Dict", "List", "Literal", "Optional", "Set", "Tuple", "Union", "Field", "HostfullyBaseModel",
+    "BaseResource", "Operation", "ResponseSpec", "APIListResponse", "NONE", "RAW", "RESOURCES", "OPERATIONS",
+    "m", "annotations",
+}
+# Attributes of the client objects; a resource may not shadow them.
+CLIENT_RESERVED = {"settings", "api_version", "close", "aclose"}
+
+
+def check_identifier(name: str, what: str) -> str:
+    """Rejects anything that is not a plain ASCII Python identifier (and not a keyword)."""
+    if not ASCII_IDENTIFIER.fullmatch(name) or keyword.iskeyword(name) or name in ("None", "True", "False"):
+        raise GenerationError(f"{what} {name!r} is not a valid Python identifier")
+    return name
+
+
 def snake(name: str) -> str:
     name = re.sub(r"[^0-9A-Za-z_]+", "_", name.strip())
     name = re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1_\2", name)
@@ -104,7 +127,11 @@ def param_name(api_name: str) -> str:
 
 def class_name(schema_name: str) -> str:
     name = re.sub(r"[^0-9A-Za-z_]", "_", schema_name)
-    return name if not name[0].isdigit() else "M" + name
+    name = name if name and not name[0].isdigit() else "M" + name
+    check_identifier(name, f"class name for schema {schema_name!r}")
+    if name in MODULE_RESERVED:
+        raise GenerationError(f"schema {schema_name!r} would shadow the generated module's name {name!r}")
+    return name
 
 
 def camel(attr: str) -> str:
@@ -124,7 +151,7 @@ def resource_for(npath: str) -> Tuple[str, str]:
         if npath == prefix or npath.startswith(prefix + "/"):
             return attr, npath[len(prefix):]
     first, _, rest = npath.lstrip("/").partition("/")
-    return first.replace("-", "_"), ("/" + rest) if rest else ""
+    return snake(first), ("/" + rest) if rest else ""
 
 
 def method_name_for(method: str, npath: str, remaining: str, returns_list: bool) -> str:
@@ -192,13 +219,37 @@ def py_type(schema: Dict[str, Any], prefix: str = "") -> str:
 
 
 def doc_text(*parts: Optional[str]) -> str:
-    text = "\n\n".join(p.strip() for p in parts if p and p.strip())
-    return text.replace("\\", "\\\\").replace('"""', '\\"\\"\\"')
+    """Joins non-empty text parts into paragraphs (no escaping: see docstring())."""
+    return "\n\n".join(p.strip() for p in parts if p and p.strip())
 
 
-def indent_doc(text: str, spaces: int) -> str:
-    pad = " " * spaces
-    return "\n".join((pad + line) if line.strip() else "" for line in text.splitlines())
+_DOC_CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
+
+
+def _escape_doc(text: str) -> str:
+    text = text.replace("\\", "\\\\").replace('"', '\\"')
+    return _DOC_CONTROL.sub(lambda m: "\\x%02x" % ord(m.group()), text)
+
+
+def docstring(text: str, indent: int) -> str:
+    """
+    Source for a docstring whose value is exactly `text` (laid out at `indent`).
+
+    Backslashes, double quotes and control characters are escaped, so spec text
+    can never end the literal early. The result is checked by parsing it back.
+    """
+    pad = " " * indent
+    lines = text.split("\n")
+    if len(lines) == 1:
+        source = f'{pad}"""{_escape_doc(text)}"""'
+        expected = text
+    else:
+        body = "\n".join((pad + _escape_doc(line)) if line.strip() else "" for line in lines)
+        source = f'{pad}"""\n{body}\n{pad}"""'
+        expected = "\n" + "\n".join((pad + line) if line.strip() else "" for line in lines) + "\n" + pad
+    if ast.literal_eval(source.strip()) != expected:
+        raise GenerationError(f"could not encode docstring safely: {text[:60]!r}")
+    return source
 
 
 # --- models -------------------------------------------------------------------
@@ -255,14 +306,17 @@ def render_models(spec: Dict[str, Any], version: str) -> str:
         "from .common import HostfullyBaseModel\n\n",
     ]
     names = []
+    seen_classes: Dict[str, str] = {}
     for schema_name in sorted(schemas):
         schema = schemas[schema_name]
         cls = class_name(schema_name)
+        if cls in seen_classes:
+            raise GenerationError(f"schemas {seen_classes[cls]!r} and {schema_name!r} both map to class {cls!r}")
+        seen_classes[cls] = schema_name
         names.append(cls)
         required = set(schema.get("required", [])) if schema_name in honour_required else set()
         out.append(f"\nclass {cls}(HostfullyBaseModel):\n")
-        doc = doc_text(schema.get("description"))
-        out.append(f'    """{doc or schema_name}"""\n\n' if "\n" not in doc else f'    """\n{indent_doc(doc, 4)}\n    """\n\n')
+        out.append(docstring(doc_text(schema.get("description")) or schema_name, 4) + "\n\n")
         props = schema.get("properties") or {}
         if not props:
             out.append("    pass\n")
@@ -270,7 +324,7 @@ def render_models(spec: Dict[str, Any], version: str) -> str:
         used = set()
         for api_name in sorted(props):
             prop = props[api_name]
-            name = field_name(api_name)
+            name = check_identifier(field_name(api_name), f"field name for {schema_name}.{api_name!r}")
             while name in used:
                 name += "_"
             used.add(name)
@@ -308,6 +362,10 @@ class Op:
         self.resource, self.remaining = resource_for(self.npath)
         self.response_kind, self.response_model, self.response_key, self.return_type = self._response()
         self.name = method_name_for(self.method, self.npath, self.remaining, self.response_kind == "list")
+        check_identifier(self.resource, f"resource name for {self.method} {path}")
+        if self.resource in CLIENT_RESERVED:
+            raise GenerationError(f"resource {self.resource!r} for {self.method} {path} would shadow a client attribute")
+        check_identifier(self.name, f"method name for {self.method} {path}")
         params = op.get("parameters", [])
         self.path_params = [p for p in params if p["in"] == "path"]
         self.query_params = [p for p in params if p["in"] == "query"]
@@ -392,6 +450,12 @@ def render_signature(op: Op, include_cursor: bool = True) -> Tuple[str, List[str
                     + (" Required." if p.get("required") else ""))
     keyword_args.append("extra_query: Optional[Dict[str, Any]] = None")
     docs.append("extra_query: Additional query parameters to send as-is.")
+    python_names = [a.split(":")[0].strip() for a in args[1:] + keyword_args]
+    for name in python_names:
+        check_identifier(name, f"parameter of {op.method} {op.path}")
+    duplicates = {n for n in python_names if python_names.count(n) > 1}
+    if duplicates:
+        raise GenerationError(f"{op.method} {op.path}: parameters map to the same name {sorted(duplicates)}")
     signature = ", ".join(args + ["*"] + keyword_args)
     return signature, docs, path_map, query_map, header_map
 
@@ -430,14 +494,14 @@ def render_method(op: Op, spec_var: str, version: str) -> str:
             doc_parts.append(f"Fetches every page and returns all items. See :meth:`{op.name}` for a single page.")
         doc = doc_text(*doc_parts)
         if arg_docs:
-            doc += "\n\nArgs:\n" + "\n".join("    " + doc_text(line) for line in arg_docs)
+            doc += "\n\nArgs:\n" + "\n".join("    " + " ".join(line.split()) for line in arg_docs)
         helper = "_list_all" if is_all else "_request"
         for is_async in (False, True):
             prefix = "async def a" if is_async else "def "
             call = f"{'await ' if is_async else ''}self.{'_a' + helper[1:] if is_async else helper}"
             method_doc = doc if not is_async else f"Async version of :meth:`{name}`.\n\n" + doc
             out.append(f"    {prefix}{name}({signature}) -> {returns}:\n")
-            out.append(f'        """\n{indent_doc(method_doc, 8)}\n        """\n')
+            out.append(docstring(method_doc, 8) + "\n")
             out.append(f"        return {call}(\n            {op.method!r}, {url_path!r},\n")
             out.append("".join(f"            {kw},\n" for kw in call_kwargs))
             out.append("        )\n\n")
@@ -450,13 +514,15 @@ def collect_ops(spec: Dict[str, Any]) -> List[Op]:
         for method in HTTP_METHODS:
             if method in spec["paths"][path]:
                 ops.append(Op(spec, path, method, spec["paths"][path][method]))
-    by_resource: Dict[Tuple[str, str], Op] = {}
+    emitted: Dict[Tuple[str, str], Op] = {}
     for op in ops:
-        key = (op.resource, op.name)
-        if key in by_resource:
-            other = by_resource[key]
-            raise ValueError(f"Method name clash {key}: {other.method} {other.path} vs {op.method} {op.path}")
-        by_resource[key] = op
+        variants = [op.name, op.name + "_all"] if op.paginated else [op.name]
+        for name in variants + ["a" + v for v in variants]:
+            key = (op.resource, name)
+            if key in emitted:
+                other = emitted[key]
+                raise GenerationError(f"method name clash {key}: {other.method} {other.path} vs {op.method} {op.path}")
+            emitted[key] = op
     return ops
 
 
@@ -491,7 +557,7 @@ def render_resources(spec: Dict[str, Any], version: str) -> str:
     for attr in sorted(resources):
         tags = sorted({t for op in resources[attr] for t in op.op.get("tags", [])})
         out.append(f"\n\nclass {camel(attr)}Resource(BaseResource):\n")
-        out.append(f'    """{", ".join(tags) or attr} endpoints (``client.{attr}``)."""\n\n')
+        out.append(docstring(f"{', '.join(tags) or attr} endpoints (``client.{attr}``).", 4) + "\n\n")
         for op in sorted(resources[attr], key=lambda o: o.name):
             out.append(render_method(op, spec_vars[id(op)], version))
     out.append("\nRESOURCES = {\n" + "".join(f"    {a!r}: {camel(a)}Resource,\n" for a in sorted(resources)) + "}\n\n")
@@ -505,10 +571,10 @@ def render_resources(spec: Dict[str, Any], version: str) -> str:
 
 def render_package_inits() -> Dict[Path, str]:
     latest = "v" + VERSIONS[-1].replace(".", "_")
-    spec = json.loads((SPEC_DIR / f"hostfully-v{VERSIONS[-1]}.json").read_text())
+    spec = json.loads((SPEC_DIR / f"hostfully-v{VERSIONS[-1]}.json").read_text(encoding="utf-8"))
     resource_names = sorted({op.resource for op in collect_ops(spec)})
     all_names = sorted({op.resource for v in VERSIONS
-                        for op in collect_ops(json.loads((SPEC_DIR / f"hostfully-v{v}.json").read_text()))})
+                        for op in collect_ops(json.loads((SPEC_DIR / f"hostfully-v{v}.json").read_text(encoding="utf-8")))})
     header = HEADER.format(version=VERSIONS[-1])
     models_init = (
         header
@@ -538,7 +604,7 @@ def render_package_inits() -> Dict[Path, str]:
 def outputs() -> Dict[Path, str]:
     files: Dict[Path, str] = {}
     for version in VERSIONS:
-        spec = json.loads((SPEC_DIR / f"hostfully-v{version}.json").read_text())
+        spec = json.loads((SPEC_DIR / f"hostfully-v{version}.json").read_text(encoding="utf-8"))
         module = "v" + version.replace(".", "_")
         files[PKG / "models" / f"{module}.py"] = render_models(spec, version)
         files[PKG / "resources" / f"{module}.py"] = render_resources(spec, version)
@@ -549,13 +615,13 @@ def outputs() -> Dict[Path, str]:
 def main(argv: List[str]) -> int:
     files = outputs()
     if "--check" in argv:
-        stale = [p for p, text in files.items() if not p.exists() or p.read_text() != text]
+        stale = [p for p, text in files.items() if not p.exists() or p.read_text(encoding="utf-8") != text]
         for p in stale:
             print(f"stale: {p.relative_to(ROOT)}")
         return 1 if stale else 0
     for path, text in files.items():
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text)
+        path.write_text(text, encoding="utf-8")
         print(f"wrote {path.relative_to(ROOT)}")
     return 0
 
