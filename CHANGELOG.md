@@ -88,6 +88,15 @@ A rewrite of the SDK around Hostfully's published OpenAPI definitions.
 - Errors no longer keep credentials: the API key and `Authorization` headers
   of the request stored on an exception are replaced with `[redacted]`.
 
+### Known issues
+
+- The default sandbox host is `sandbox-api.hostfully.com` for every API
+  version. Hostfully's v3.0 and v3.1 reference names `sandbox.hostfully.com`;
+  both hosts answer, but which one v3.0/v3.1 accounts should use is not yet
+  confirmed. Set `base_url="https://sandbox.hostfully.com"` if needed.
+- Updating property pricing rules fails upstream with "Pricing rule name is
+  required" for every documented payload (reported to Hostfully).
+
 ### Deprecated
 
 - Hostfully API **v3.0**. It still works but warns; support will be removed

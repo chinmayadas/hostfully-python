@@ -31,10 +31,39 @@ This policy covers the code in this repository: the `hostfully` Python
 package, its code generator and its tests. Problems with the Hostfully API
 itself should be reported to Hostfully at api@hostfully.com.
 
-## How the SDK handles credentials
+## What the SDK guarantees
 
-- Credentials are only sent over HTTPS (`base_url` must use `https://`;
-  plain `http://` is accepted only for localhost).
-- A `.env` file is never read unless you ask for it explicitly.
-- API keys and access tokens are masked in settings, are never logged, and
-  are redacted from the request kept on errors.
+These are tested in `tests/`; anything not listed here is not promised.
+
+- **Destination.** Credentials are only sent to the configured `base_url`:
+  `https://` only (plain `http://` only for localhost), no user info, query
+  or fragment, and a host other than Hostfully's or localhost only with
+  `allow_custom_base_url=True`. This is checked when settings are created or
+  assigned, and again when the client is built. Redirects are not followed.
+- **Credentials.** Values containing control characters are rejected. They are
+  stored as `SecretStr`, masked in `repr`, only unwrapped when the request
+  header is set, and the auth objects can't be pickled. A `.env` file is never
+  read unless you ask for it explicitly.
+- **Errors.** By default an error keeps only its status, message, Hostfully
+  error code and UID, HTTP method, and the URL without its query string.
+  Network errors don't chain the underlying httpx error or its request.
+  Validation errors name the failing fields without their values. With
+  `raw_error_details=True` the raw response and body are kept too (their
+  credential headers replaced with `[redacted]`).
+- **Requests.** Path parameters are URL-encoded and `.`/`..` are rejected;
+  query parameters are encoded by httpx.
+- **Irreversible operations.** The API version migration only runs with
+  `confirm=True` and is never retried.
+- **Generated code.** The code generator escapes all spec text and refuses
+  names that aren't plain identifiers; the spec fetcher only downloads from
+  `https://dev.hostfully.com` and verifies what it merges.
+
+## Known limitations
+
+- Timeouts (`request_timeout`) apply to each phase of a request (connect,
+  read, write), not to the request as a whole, and retries add to the total.
+- Response bodies are read fully into memory; there is no size limit, and
+  `list_all()` holds every item in memory.
+- Credentials are only as safe as the environment the SDK runs in: settings
+  objects can be pickled (the secrets with them), and a debugger or a custom
+  httpx event hook can see request headers.
