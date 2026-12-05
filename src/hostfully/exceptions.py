@@ -10,6 +10,7 @@ or server-side issues.
 All exceptions inherit from a common `HostfullyException` base class, which is
 enhanced to include detailed request information for easier debugging.
 """
+import re
 from typing import Optional, Any
 
 
@@ -30,6 +31,10 @@ def _redact_credentials(response: Any) -> None:
             headers[name] = "[redacted]"
 
 
+_ERROR_UID = re.compile(r"[0-9A-Za-z-]{1,64}")
+_ERROR_CODE = re.compile(r"[A-Z][A-Z0-9_]{1,63}")
+
+
 class HostfullyException(Exception):
     """
     Base exception for all errors raised by the hostfully-python SDK.
@@ -39,7 +44,9 @@ class HostfullyException(Exception):
     context in the error message.
 
     Attributes:
-        message (str): The primary error message.
+        message (str): The primary error message. For API errors it is written by
+            the SDK ("HTTP 404 Not Found (CODE)") unless raw details are enabled,
+            in which case it is Hostfully's own message.
         http_method (str, optional): The HTTP method of the failed request (e.g., 'GET', 'POST').
         url (str, optional): The full URL of the failed request.
         response (Any, optional): The raw `httpx` response object, if available.
@@ -73,15 +80,28 @@ class HostfullyException(Exception):
         except (ValueError, AttributeError):
             pass
         self.error_code: Optional[str] = None
+        # Hostfully's own free-text message. Only set with raw details: it is
+        # upstream text that may echo request data (e.g. guest details).
+        self.api_message: Optional[str] = None
         if isinstance(self.body, dict):
             uid, code = self.body.get("uid"), self.body.get("apiErrorCode")
-            self.error_uid = uid if isinstance(uid, str) else None
-            self.error_code = code if isinstance(code, str) else None
-            for key in ("apiErrorMessage", "apiErrorCode", "error", "message"):
-                if self.body.get(key):
-                    self.message = str(self.body[key])
-                    break
+            # Only keep values that look like identifiers / codes; anything else is
+            # treated as free text (Hostfully sometimes puts sentences in apiErrorCode).
+            self.error_uid = uid if isinstance(uid, str) and _ERROR_UID.fullmatch(uid) else None
+            self.error_code = code if isinstance(code, str) and _ERROR_CODE.fullmatch(code) else None
+            if raw_details:
+                for key in ("apiErrorMessage", "apiErrorCode", "error", "message"):
+                    if self.body.get(key):
+                        self.api_message = str(self.body[key])
+                        self.message = self.api_message
+                        break
         if not raw_details:
+            # SDK-controlled message: the status and reason, plus Hostfully's error code.
+            if self.status_code and self.status_code >= 400:
+                reason = getattr(response, "reason_phrase", "") or ""
+                self.message = f"HTTP {self.status_code} {reason}".strip()
+            if self.error_code:
+                self.message = f"{self.message} ({self.error_code})"
             # Keep only the safe, parsed fields; the raw response and body may hold guest data.
             self.response = None
             self.body = None

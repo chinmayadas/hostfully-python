@@ -44,8 +44,10 @@ These are tested in `tests/`; anything not listed here is not promised.
   stored as `SecretStr`, masked in `repr`, only unwrapped when the request
   header is set, and the auth objects can't be pickled. A `.env` file is never
   read unless you ask for it explicitly.
-- **Errors.** By default an error keeps only its status, message, Hostfully
-  error code and UID, HTTP method, and the URL without its query string.
+- **Errors.** By default an error keeps only its status, an SDK-written
+  message, Hostfully's error code and UID (only if they look like a code and
+  an ID), the HTTP method, and the URL without its query string. Hostfully's
+  free-text message is only used with `raw_error_details=True`.
   Network errors don't chain the underlying httpx error or its request.
   Validation errors name the failing fields without their values. With
   `raw_error_details=True` the raw response and body are kept too (their

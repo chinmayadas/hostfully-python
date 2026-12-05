@@ -135,13 +135,37 @@ def test_models_package_exports_the_latest_version():
     (500, ServerError), (503, ServerError),
 ])
 def test_http_errors_map_to_exceptions(httpx_mock: HTTPXMock, status, exc):
-    httpx_mock.add_response(status_code=status, json={"uid": "err-1", "apiErrorMessage": "Nope"})
+    httpx_mock.add_response(status_code=status, json={"uid": "err-1", "apiErrorMessage": "Nope",
+                                                      "apiErrorCode": "SOME_CODE"})
     with pytest.raises(exc) as info:
         client().leads.get("l1")
-    assert info.value.status_code == status
-    assert info.value.message == "Nope"
-    assert info.value.error_uid == "err-1"
-    assert info.value.url == f"{BASE}/api/v3.3/leads/l1"
+    error = info.value
+    assert error.status_code == status
+    assert error.message.startswith(f"HTTP {status} ") and error.message.endswith("(SOME_CODE)")
+    assert (error.error_code, error.error_uid) == ("SOME_CODE", "err-1")
+    assert error.api_message is None and "Nope" not in str(error)
+    assert error.url == f"{BASE}/api/v3.3/leads/l1"
+
+
+def test_upstream_error_text_is_not_repeated_by_default(httpx_mock: HTTPXMock):
+    """Hostfully's free text may echo request data, e.g. guest details."""
+    httpx_mock.add_response(status_code=400, json={"uid": "u1", "apiErrorMessage": "Guest jane@example.com is invalid",
+                                                   "apiErrorCode": "'jane@example.com' is not allowed"})
+    with pytest.raises(InvalidRequestError) as info:
+        client().leads.get("l1")
+    error = info.value
+    assert str(error).startswith("[400] HTTP 400 Bad Request")
+    assert "jane@example.com" not in str(error) and "jane@example.com" not in repr(vars(error))
+    assert error.error_code is None      # free text in apiErrorCode is not treated as a code
+
+
+def test_upstream_error_text_with_raw_details(httpx_mock: HTTPXMock):
+    httpx_mock.add_response(status_code=400, json={"uid": "u1", "apiErrorMessage": "Field X is required"})
+    settings = Settings(api_key="k", base_url=BASE, allow_custom_base_url=True, max_retries=0,
+                        raw_error_details=True)
+    with pytest.raises(InvalidRequestError) as info:
+        Client(settings=settings).leads.get("l1")
+    assert info.value.message == info.value.api_message == "Field X is required"
 
 
 def test_permission_denied_is_an_authentication_error(httpx_mock: HTTPXMock):
@@ -212,7 +236,7 @@ def test_api_errors_keep_only_safe_fields_by_default(httpx_mock: HTTPXMock):
     with pytest.raises(InvalidRequestError) as info:
         client().leads.list(agency_uid="a1", lead_uids=["guest-lead"])
     error = info.value
-    assert (error.status_code, error.message, error.error_uid) == (404, "Not found", "e1")
+    assert (error.status_code, error.message, error.error_uid) == (404, "HTTP 404 Not Found", "e1")
     assert error.response is None and error.body is None
     assert error.url == f"{BASE}/api/v3.3/leads"          # no query string
     assert "jane@example.com" not in repr(vars(error)) and "guest-lead" not in str(error)

@@ -73,7 +73,8 @@ def live_settings() -> Settings:
     if os.getenv("HOSTFULLY_LIVE") != "1":
         pytest.skip("set HOSTFULLY_LIVE=1 to run live sandbox tests")
     try:
-        settings = Settings(_env_file=".env")  # tests/conftest.py disables .env for offline tests
+        # The live checks look at Hostfully's own error messages, so keep raw details (sandbox data only).
+        settings = Settings(_env_file=".env", raw_error_details=True)
     except Exception as e:  # missing credentials
         pytest.skip(f"sandbox credentials not configured: {e}")
     refusal = sandbox_refusal(settings)
