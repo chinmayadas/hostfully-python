@@ -1,0 +1,154 @@
+# Publishes hostfully-python with PyPI Trusted Publishing (no API tokens).
+#
+# - Publishing a GitHub release (tag vX.Y.Z): build and test, upload to
+#   TestPyPI, check that it installs, then upload to PyPI after a maintainer
+#   approves the "pypi" environment.
+# - Running the workflow by hand: a dry run that stops after TestPyPI.
+#
+# One-time setup (PyPI accounts, trusted publishers, GitHub environments) is
+# described in RELEASING.md.
+name: Release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Read the package version
+        id: version
+        run: |
+          version=$(python -c "import re, pathlib; print(re.search(r'__version__ = \"([^\"]+)\"', pathlib.Path('src/hostfully/__init__.py').read_text()).group(1))")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Package version: $version"
+
+      - name: Check the release tag matches the package version
+        if: github.event_name == 'release'
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if [ "$TAG" != "v$VERSION" ]; then
+            echo "::error::Release tag '$TAG' does not match the package version 'v$VERSION'"
+            exit 1
+          fi
+
+      - name: Install, check generated code and run the tests
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[test]"
+          python tools/generate.py --check
+          pytest -q -m "not live"
+
+      - name: Build and check the distributions
+        run: |
+          pip install build twine
+          python -m build
+          twine check --strict dist/*
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  publish-testpypi:
+    name: Publish to TestPyPI
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/project/hostfully-python/
+    permissions:
+      id-token: write  # Trusted Publishing
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          repository-url: https://test.pypi.org/legacy/
+          # A dry run may already have uploaded this version; TestPyPI never accepts the same file twice.
+          skip-existing: true
+
+  verify-testpypi:
+    name: Install from TestPyPI
+    needs: [build, publish-testpypi]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install the package from TestPyPI (dependencies from PyPI only)
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          # Anyone can upload to TestPyPI, so only this package comes from there.
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            if pip install --no-deps --index-url https://test.pypi.org/simple/ "hostfully-python==$VERSION"; then
+              break
+            fi
+            echo "Not available on TestPyPI yet; retrying in 30 seconds ($attempt/10)"
+            sleep 30
+          done
+          if ! pip show hostfully-python > /dev/null 2>&1; then
+            echo "::error::hostfully-python $VERSION never appeared on TestPyPI"
+            exit 1
+          fi
+          pip install httpx pydantic pydantic-settings
+
+      - name: Check the installed package
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+        working-directory: /tmp
+        run: |
+          python -c "
+          import os, hostfully, hostfully.models.v3_3, hostfully.resources.v3_3
+          from hostfully import Client
+          assert hostfully.__version__ == os.environ['VERSION'], hostfully.__version__
+          client = Client(api_key='dummy-key')
+          assert client.api_version.name == 'v3.3'
+          print('hostfully-python', hostfully.__version__, 'installs and imports')
+          "
+
+  publish-pypi:
+    name: Publish to PyPI
+    needs: [build, verify-testpypi]
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi  # requires a maintainer's approval (see RELEASING.md)
+      url: https://pypi.org/project/hostfully-python/
+    permissions:
+      id-token: write  # Trusted Publishing
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

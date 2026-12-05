@@ -81,6 +81,10 @@ version, a minimal code example and the full error. Remove API keys, access
 tokens and guest data first. Problems with the Hostfully API itself, rather
 than this client, should go to Hostfully at api@hostfully.com.
 
+## Releases
+
+Maintainers publish releases through GitHub Actions; see [RELEASING.md](RELEASING.md).
+
 ## License
 
 By contributing, you agree that your contributions are licensed under the
