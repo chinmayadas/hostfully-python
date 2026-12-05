@@ -1,0 +1,8 @@
+# The source distribution ships the package only. The tests need the specs,
+# the generator and their helpers, so they are run from a git checkout.
+prune tests
+prune spec
+prune tools
+prune examples
+prune ci
+include LICENSE README.md CHANGELOG.md SECURITY.md

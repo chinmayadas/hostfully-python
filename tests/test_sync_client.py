@@ -2,12 +2,11 @@
 Unit tests for the synchronous Hostfully Client.
 """
 import pytest
-from pydantic import ValidationError
 from pytest_httpx import HTTPXMock
 
 from hostfully import Client
 from hostfully.config import Settings
-from hostfully.exceptions import APIConfigurationError
+from hostfully.exceptions import UnsupportedAPIVersionError
 
 # Every resource of the default API version must be attached to the client.
 from hostfully.resources import latest as _latest
@@ -26,11 +25,11 @@ def test_client_initialization_success():
 
 def test_client_initialization_with_invalid_version():
     """
-    Tests that creating Settings raises a ValidationError from Pydantic if an
+    Tests that creating Settings raises UnsupportedAPIVersionError if an
     unsupported API version is provided.
     """
     # FIX: The validation happens in the Settings model, which raises a Pydantic error.
-    with pytest.raises(ValidationError) as exc_info:
+    with pytest.raises(UnsupportedAPIVersionError) as exc_info:
         Settings(api_key="test-key", api_version="v-invalid")
     
     assert "Unsupported Hostfully API version 'v-invalid'" in str(exc_info.value)

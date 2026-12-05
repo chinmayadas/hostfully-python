@@ -145,6 +145,8 @@ lead = client.leads.create({"agencyUid": "AGENCY_UID", "propertyUid": "PROPERTY_
                             "guestInformation": {"email": "ada@example.com", "firstName": "Ada"}})
 ```
 
+Type hints on the client's resources (`client.leads`, ...) describe the latest API version, v3.3. If your account uses an older version, use the models from `hostfully.models.v3_1` or `v3_2`, and the resource classes in `hostfully.resources.v3_x`, for accurate types.
+
 Model names are the schema names from the Hostfully reference. `hostfully.models` exports the models of the latest version; version-specific models are in `hostfully.models.v3_1`, `v3_2` and `v3_3`.
 
 ### Pagination

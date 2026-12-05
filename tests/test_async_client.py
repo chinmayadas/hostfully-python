@@ -2,12 +2,11 @@
 Unit tests for the asynchronous Hostfully AsyncClient.
 """
 import pytest
-from pydantic import ValidationError
 from pytest_httpx import HTTPXMock
 
 from hostfully import AsyncClient
 from hostfully.config import Settings
-from hostfully.exceptions import APIConfigurationError
+from hostfully.exceptions import UnsupportedAPIVersionError
 
 # Every resource of the default API version must be attached to the client.
 from hostfully.resources import latest as _latest
@@ -28,10 +27,10 @@ async def test_async_client_initialization_success():
 
 async def test_async_client_initialization_with_invalid_version():
     """
-    Tests that creating Settings raises a ValidationError from Pydantic if an
+    Tests that creating Settings raises UnsupportedAPIVersionError if an
     unsupported API version is provided.
     """
-    with pytest.raises(ValidationError) as exc_info:
+    with pytest.raises(UnsupportedAPIVersionError) as exc_info:
         Settings(api_key="test-key", api_version="v-invalid")
     
     # Check for a more stable part of the Pydantic error message.
