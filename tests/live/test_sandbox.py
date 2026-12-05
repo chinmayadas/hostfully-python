@@ -38,10 +38,7 @@ from hostfully import (
     Settings,
 )
 
-pytestmark = [
-    pytest.mark.live,
-    pytest.mark.skipif(os.getenv("HOSTFULLY_LIVE") != "1", reason="set HOSTFULLY_LIVE=1 to run live sandbox tests"),
-]
+pytestmark = pytest.mark.live
 
 TODAY = datetime.date.today()
 
@@ -81,21 +78,14 @@ def require(value: Optional[str], what: str) -> str:
 # --- fixtures -----------------------------------------------------------------------
 
 @pytest.fixture(scope="module")
-def settings() -> Settings:
-    try:
-        settings = Settings(_env_file=".env")  # tests/conftest.py disables .env for offline tests
-    except Exception as e:  # missing credentials
-        pytest.skip(f"sandbox credentials not configured: {e}")
-    if not settings.sandbox_mode and not settings.base_url:
-        pytest.skip("refusing to run live tests against production: set HOSTFULLY_SANDBOX_MODE=true")
-    print(f"\nRunning against {settings.effective_base_url}, API {settings.api_version}")
-    return settings
+def settings(live_settings) -> Settings:
+    print(f"\nRunning against {live_settings.effective_base_url}, API {live_settings.api_version}")
+    return live_settings
 
 
 @pytest.fixture(scope="module")
-def client(settings):
-    with Client(settings=settings) as c:
-        yield c
+def client(live_client):
+    return live_client
 
 
 @pytest.fixture(scope="module")
