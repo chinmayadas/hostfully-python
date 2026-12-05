@@ -7631,7 +7631,7 @@ class VersionResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def update(self, new_api_version: Union[Literal['V2', 'V2_OR_V3', 'V3', 'V3_1', 'V3_2', 'V3_3', 'ALL'], str], *, authorization: str, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.MigrationResponseDto]:
+    def update(self, new_api_version: Union[Literal['V2', 'V2_OR_V3', 'V3', 'V3_1', 'V3_2', 'V3_3', 'ALL'], str], *, authorization: str, extra_query: Optional[Dict[str, Any]] = None, confirm: bool = False) -> Optional[m.MigrationResponseDto]:
         """
         Update API version
 
@@ -7639,20 +7639,26 @@ class VersionResource(BaseResource):
 
         ``PUT /api/version/{newApiVersion}`` (operation ``updateApiVersion``).
 
+        **Irreversible.** Migrates the account to another API version. Hostfully documents this as one-way: the account loses access to its previous version. It runs only with ``confirm=True`` and is never retried. If it fails with a network error or a 5xx, the change may or may not have been applied: check the current state before trying again.
+
         Args:
             new_api_version: Path parameter 'newApiVersion'.
             authorization: Value of the Authorization header.
             extra_query: Additional query parameters to send as-is.
+            confirm: Must be True; this operation cannot be undone.
         """
+        if confirm is not True:
+            raise ValueError('update cannot be undone: pass confirm=True to run it')
         return self._request(
             'PUT', 'api/version/{newApiVersion}',
             response=_R168,
             path_params={'newApiVersion': new_api_version},
             headers={'Authorization': authorization},
             extra_query=extra_query,
+            retry=False,
         )
 
-    async def aupdate(self, new_api_version: Union[Literal['V2', 'V2_OR_V3', 'V3', 'V3_1', 'V3_2', 'V3_3', 'ALL'], str], *, authorization: str, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.MigrationResponseDto]:
+    async def aupdate(self, new_api_version: Union[Literal['V2', 'V2_OR_V3', 'V3', 'V3_1', 'V3_2', 'V3_3', 'ALL'], str], *, authorization: str, extra_query: Optional[Dict[str, Any]] = None, confirm: bool = False) -> Optional[m.MigrationResponseDto]:
         """
         Async version of :meth:`update`.
 
@@ -7662,17 +7668,23 @@ class VersionResource(BaseResource):
 
         ``PUT /api/version/{newApiVersion}`` (operation ``updateApiVersion``).
 
+        **Irreversible.** Migrates the account to another API version. Hostfully documents this as one-way: the account loses access to its previous version. It runs only with ``confirm=True`` and is never retried. If it fails with a network error or a 5xx, the change may or may not have been applied: check the current state before trying again.
+
         Args:
             new_api_version: Path parameter 'newApiVersion'.
             authorization: Value of the Authorization header.
             extra_query: Additional query parameters to send as-is.
+            confirm: Must be True; this operation cannot be undone.
         """
+        if confirm is not True:
+            raise ValueError('update cannot be undone: pass confirm=True to run it')
         return await self._arequest(
             'PUT', 'api/version/{newApiVersion}',
             response=_R168,
             path_params={'newApiVersion': new_api_version},
             headers={'Authorization': authorization},
             extra_query=extra_query,
+            retry=False,
         )
 
 

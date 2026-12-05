@@ -9,6 +9,8 @@ Retry policy (applied up to `max_retries` times, with exponential backoff):
   HTTP 5xx responses are retried only for idempotent methods (GET, HEAD,
   OPTIONS, PUT, DELETE), so a POST is never silently sent twice.
 * HTTP 429 is not retried; it surfaces as ``RateLimitError``.
+* A request whose ``extensions`` contain ``NO_RETRY`` is sent exactly once
+  (used for irreversible operations such as the API version migration).
 """
 import asyncio
 import time
@@ -16,6 +18,7 @@ import time
 import httpx
 
 IDEMPOTENT_METHODS = frozenset({"GET", "HEAD", "OPTIONS", "PUT", "DELETE"})
+NO_RETRY = "hostfully_no_retry"
 _CONNECT_ERRORS = (httpx.ConnectError, httpx.ConnectTimeout)
 
 
@@ -31,7 +34,7 @@ class _RetryPolicy:
         return min(self.backoff_factor * (2 ** attempt), self.max_backoff)
 
     def should_retry_error(self, request: httpx.Request, exc: Exception, attempt: int) -> bool:
-        if attempt >= self.max_retries:
+        if attempt >= self.max_retries or request.extensions.get(NO_RETRY):
             return False
         if isinstance(exc, _CONNECT_ERRORS):
             return True
@@ -40,6 +43,7 @@ class _RetryPolicy:
     def should_retry_response(self, request: httpx.Request, response: httpx.Response, attempt: int) -> bool:
         return (
             attempt < self.max_retries
+            and not request.extensions.get(NO_RETRY)
             and response.status_code >= 500
             and request.method in IDEMPOTENT_METHODS
         )

@@ -215,11 +215,11 @@ Hostfully allows 10,000 calls per hour per client. Watch the `x-ratelimit-remain
 
 ## API versions and deprecation
 
-Hostfully accounts are locked to one API version; set `api_version` to match yours. Upgrading an account is a one-way migration ([guide](https://dev.hostfully.com/reference/version-migration-guide-for-api-v3x)), which the SDK exposes as `client.version.update(...)`, authenticated with your client credentials:
+Hostfully accounts are locked to one API version; set `api_version` to match yours. Upgrading an account is a one-way migration ([guide](https://dev.hostfully.com/reference/version-migration-guide-for-api-v3x)), which the SDK exposes as `client.version.update(...)`, authenticated with your client credentials. Because it can't be undone, it only runs with `confirm=True` and is never retried; if it fails with a network error or a 5xx, check `client.version.get(...)` before trying again:
 
 ```python
 client.version.get(authorization="CLIENT_ID:CLIENT_SECRET")
-client.version.update("V3_3", authorization="CLIENT_ID:CLIENT_SECRET")
+client.version.update("V3_3", authorization="CLIENT_ID:CLIENT_SECRET", confirm=True)
 ```
 
 | Version | Status |

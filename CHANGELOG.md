@@ -80,6 +80,8 @@ A rewrite of the SDK around Hostfully's published OpenAPI definitions.
 - Path parameters `.` and `..` are rejected (they would change the endpoint),
   documented query parameters win over `extra_query`, and `list_all` refuses a
   `_cursor` in `extra_query` and stops if the API repeats a cursor.
+- The API version migration (`version.update`) only runs with
+  `confirm=True` and is never retried, since it cannot be undone.
 - Configuration errors raise `APIConfigurationError` without repeating the
   rejected value. An explicit `api_key` replaces an access token from the
   environment.

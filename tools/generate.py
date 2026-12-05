@@ -69,6 +69,14 @@ METHOD_NAME_OVERRIDES: Dict[Tuple[str, str], str] = {
     ("PUT", "/version/{}"): "update",
 }
 
+# Irreversible operations: never retried, and they refuse to run without confirm=True.
+IRREVERSIBLE_OPERATIONS: Dict[Tuple[str, str], str] = {
+    ("PUT", "/version/{}"): (
+        "Migrates the account to another API version. Hostfully documents this as one-way: "
+        "the account loses access to its previous version."
+    ),
+}
+
 PARAM_NAME_OVERRIDES = {"_cursor": "cursor", "_limit": "limit", "from": "from_date", "to": "to_date"}
 
 BASEMODEL_ATTRS = {
@@ -375,6 +383,7 @@ class Op:
             if name not in declared:
                 self.path_params.append({"name": name, "in": "path", "required": True, "schema": {"type": "string"}})
         self.paginated = self.response_kind == "list" and any(p["name"] == "_cursor" for p in self.query_params)
+        self.irreversible = IRREVERSIBLE_OPERATIONS.get((self.method, self.npath))
 
     def _response(self) -> Tuple[str, Optional[str], Optional[str], str]:
         responses = self.op.get("responses", {})
@@ -451,6 +460,9 @@ def render_signature(op: Op, include_cursor: bool = True) -> Tuple[str, List[str
                     + (" Required." if p.get("required") else ""))
     keyword_args.append("extra_query: Optional[Dict[str, Any]] = None")
     docs.append("extra_query: Additional query parameters to send as-is.")
+    if op.irreversible:
+        keyword_args.append("confirm: bool = False")
+        docs.append("confirm: Must be True; this operation cannot be undone.")
     python_names = [a.split(":")[0].strip() for a in args[1:] + keyword_args]
     for name in python_names:
         check_identifier(name, f"parameter of {op.method} {op.path}")
@@ -487,12 +499,19 @@ def render_method(op: Op, spec_var: str, version: str) -> str:
         if header_map:
             call_kwargs.append(f"headers={dict_literal(header_map)}")
         call_kwargs.append("extra_query=extra_query")
+        if op.irreversible:
+            call_kwargs.append("retry=False")
         doc_parts = [summary or f"{op.method} {op.path}"]
         if description and description != summary:
             doc_parts.append(description)
         doc_parts.append(f"``{op.method} /{url_path}`` (operation ``{op.op.get('operationId')}``).")
         if is_all:
             doc_parts.append(f"Fetches every page and returns all items. See :meth:`{op.name}` for a single page.")
+        if op.irreversible:
+            doc_parts.append(
+                f"**Irreversible.** {op.irreversible} It runs only with ``confirm=True`` and is never retried. "
+                "If it fails with a network error or a 5xx, the change may or may not have been applied: "
+                "check the current state before trying again.")
         doc = doc_text(*doc_parts)
         if arg_docs:
             doc += "\n\nArgs:\n" + "\n".join("    " + " ".join(line.split()) for line in arg_docs)
@@ -503,6 +522,9 @@ def render_method(op: Op, spec_var: str, version: str) -> str:
             method_doc = doc if not is_async else f"Async version of :meth:`{name}`.\n\n" + doc
             out.append(f"    {prefix}{name}({signature}) -> {returns}:\n")
             out.append(docstring(method_doc, 8) + "\n")
+            if op.irreversible:
+                out.append("        if confirm is not True:\n")
+                out.append(f"            raise ValueError({(op.name + ' cannot be undone: pass confirm=True to run it')!r})\n")
             out.append(f"        return {call}(\n            {op.method!r}, {url_path!r},\n")
             out.append("".join(f"            {kw},\n" for kw in call_kwargs))
             out.append("        )\n\n")

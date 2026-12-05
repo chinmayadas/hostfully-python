@@ -172,7 +172,7 @@ def test_version_endpoints_are_unversioned_and_use_the_authorization_header(http
 
     c = client()
     c.version.get(authorization="client-id:client-secret")
-    c.version.update("V3_3", authorization="client-id:client-secret")
+    c.version.update("V3_3", authorization="client-id:client-secret", confirm=True)
 
     get, put = httpx_mock.get_requests()
     assert get.headers["Authorization"] == "client-id:client-secret"

@@ -7,7 +7,7 @@ import httpx
 import pytest
 from pytest_httpx import HTTPXMock
 
-from hostfully import AsyncClient, Client, ServerError
+from hostfully import AsyncClient, Client, HostfullyException, ServerError
 from hostfully.config import Settings
 from hostfully.models.v3_2 import PricingPeriodModificationApi3Dto, PricingPeriodSavingApi3Dto
 
@@ -125,3 +125,44 @@ def test_list_response_data_supports_len_and_bool(httpx_mock: HTTPXMock):
 
     assert len(first.data) == 1 and first.data
     assert len(second.data) == 0 and not second.data
+
+
+
+# --- irreversible operations --------------------------------------------------------
+
+def test_version_migration_requires_confirmation(httpx_mock: HTTPXMock):
+    with Client(settings=SETTINGS) as client:
+        with pytest.raises(ValueError, match="cannot be undone: pass confirm=True"):
+            client.version.update("V3_3", authorization="id:secret")
+    assert httpx_mock.get_requests() == []
+
+
+@pytest.mark.parametrize("failure", ["503", "read-error"])
+def test_version_migration_is_never_retried(httpx_mock: HTTPXMock, failure):
+    if failure == "503":
+        httpx_mock.add_response(method="PUT", status_code=503)
+        expected = ServerError
+    else:
+        httpx_mock.add_exception(httpx.ReadError("connection reset"), method="PUT")
+        expected = HostfullyException
+    with Client(settings=SETTINGS) as client:
+        with pytest.raises(expected):
+            client.version.update("V3_3", authorization="id:secret", confirm=True)
+    assert len(httpx_mock.get_requests()) == 1
+
+
+@pytest.mark.asyncio
+async def test_async_version_migration_is_never_retried(httpx_mock: HTTPXMock):
+    httpx_mock.add_response(method="PUT", status_code=503)
+    async with AsyncClient(settings=SETTINGS) as client:
+        with pytest.raises(ServerError):
+            await client.version.aupdate("V3_3", authorization="id:secret", confirm=True)
+    assert len(httpx_mock.get_requests()) == 1
+
+
+def test_other_puts_are_still_retried(httpx_mock: HTTPXMock):
+    httpx_mock.add_response(method="PUT", status_code=503)
+    httpx_mock.add_response(method="PUT", json={"amenity": {"uid": "am1"}})
+    with Client(settings=SETTINGS) as client:
+        client.amenities.update("am1", {"description": "x"})
+    assert len(httpx_mock.get_requests()) == 2
