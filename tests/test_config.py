@@ -96,3 +96,10 @@ def test_base_url_override_takes_precedence():
 def test_base_url_from_env(monkeypatch):
     monkeypatch.setenv("HOSTFULLY_BASE_URL", "http://localhost:8080")
     assert Settings(api_key="dummy-key").effective_base_url == "http://localhost:8080"
+
+
+def test_empty_credentials_count_as_missing(monkeypatch):
+    monkeypatch.setenv("HOSTFULLY_API_KEY", "")
+    monkeypatch.delenv("HOSTFULLY_ACCESS_TOKEN", raising=False)
+    with pytest.raises(ValidationError, match="Missing credentials"):
+        Settings()

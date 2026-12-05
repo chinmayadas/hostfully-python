@@ -74,6 +74,13 @@ class Settings(BaseSettings):
             )
         return name
 
+    @field_validator("api_key", "access_token", mode="before")
+    @classmethod
+    def _empty_credential_is_missing(cls, value: object) -> object:
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
+
     @model_validator(mode="after")
     def _require_credentials(self) -> "Settings":
         if self.api_key is None and self.access_token is None:
