@@ -215,6 +215,8 @@ Transient failures are retried up to `max_retries` times with exponential backof
 
 Hostfully allows 10,000 calls per hour per client. Watch the `x-ratelimit-remaining` response header if you make many calls.
 
+`request_timeout` applies to each phase of a request (connect, read, write), not to the call as a whole, and retries add to the total. Responses are read fully into memory, and `list_all()` keeps every item; for very large collections, page through `list()` yourself. See [SECURITY.md](SECURITY.md) for exactly what the SDK guarantees.
+
 ## API versions and deprecation
 
 Hostfully accounts are locked to one API version; set `api_version` to match yours. Upgrading an account is a one-way migration ([guide](https://dev.hostfully.com/reference/version-migration-guide-for-api-v3x)), which the SDK exposes as `client.version.update(...)`, authenticated with your client credentials. Because it can't be undone, it only runs with `confirm=True` and is never retried; if it fails with a network error or a 5xx, check `client.version.get(...)` before trying again:
@@ -278,7 +280,7 @@ To add a new API version: add it to `VERSIONS` in `tools/fetch_specs.py` and `to
 ### Live sandbox tests
 
 `tests/live/` checks the SDK against the real Hostfully sandbox. It is skipped
-unless you opt in, and refuses to run against production. Put your sandbox
+unless you opt in, and only runs in sandbox mode, without a `base_url` override, against the sandbox host. Put your sandbox
 credentials in a gitignored `.env` file at the repository root:
 
 ```

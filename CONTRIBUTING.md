@@ -55,7 +55,8 @@ To pick up changes in Hostfully's documentation, refresh the specs with
 ## Live sandbox tests (optional)
 
 `tests/live/` runs against the real Hostfully **sandbox**. It is skipped
-unless you opt in, and it refuses to run against production. See the README
+unless you opt in, and it only runs in sandbox mode, without a `base_url`
+override, against the sandbox host. See the README
 for the environment variables. Never commit your `.env` file or any
 credentials; `.gitignore` already excludes `.env`.
 
