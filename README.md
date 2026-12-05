@@ -10,7 +10,7 @@ The models and endpoints are generated from Hostfully's published OpenAPI defini
 
 ## Features
 
-* **Complete and spec-accurate.** Every operation in the Hostfully API reference, with the documented paths, parameters, request bodies and responses. Generated from the vendored specs in [`spec/`](spec/).
+* **Complete and spec-accurate.** Every operation in the Hostfully API reference, with the documented paths, parameters, request bodies and responses. Generated from the vendored specs in [`spec/`](https://github.com/chinmayadas/hostfully-python/tree/main/spec).
 * **Version-aware.** Pick the API version your account uses; each version gets its own models and endpoints. A [deprecation policy](#api-versions-and-deprecation) warns you before a version goes away.
 * **Sync and async.** Every method has an async twin (`get` / `aget`, `list` / `alist`, ...), powered by [httpx](https://www.python-httpx.org/).
 * **Typed.** Pydantic v2 models with IDE completion. Fields use `snake_case` in Python and the API's `camelCase` names on the wire.
@@ -59,7 +59,7 @@ async def main():
 asyncio.run(main())
 ```
 
-More complete, runnable scripts are in [`examples/`](examples/).
+More complete, runnable scripts are in [`examples/`](https://github.com/chinmayadas/hostfully-python/tree/main/examples).
 
 ## Configuration
 
@@ -215,7 +215,7 @@ Transient failures are retried up to `max_retries` times with exponential backof
 
 Hostfully allows 10,000 calls per hour per client. Watch the `x-ratelimit-remaining` response header if you make many calls.
 
-`request_timeout` applies to each phase of a request (connect, read, write), not to the call as a whole, and retries add to the total. Responses are read fully into memory, and `list_all()` keeps every item; for very large collections, page through `list()` yourself. See [SECURITY.md](SECURITY.md) for exactly what the SDK guarantees.
+`request_timeout` applies to each phase of a request (connect, read, write), not to the call as a whole, and retries add to the total. Responses are read fully into memory, and `list_all()` keeps every item; for very large collections, page through `list()` yourself. See [SECURITY.md](https://github.com/chinmayadas/hostfully-python/blob/main/SECURITY.md) for exactly what the SDK guarantees.
 
 ## API versions and deprecation
 
@@ -233,7 +233,7 @@ client.version.update("V3_3", authorization="CLIENT_ID:CLIENT_SECRET", confirm=T
 | v3.1 | Supported |
 | v3.0 | **Deprecated** |
 
-The lifecycle of each version is defined in [`hostfully/versions.py`](src/hostfully/versions.py):
+The lifecycle of each version is defined in [`hostfully/versions.py`](https://github.com/chinmayadas/hostfully-python/blob/main/src/hostfully/versions.py):
 
 * **Supported**: fully supported and covered by the compliance tests.
 * **Deprecated**: still works, but Hostfully has deprecated it. Creating a client for it emits a `HostfullyDeprecationWarning`, shown by default. Deprecated versions are removed in the next major release of this SDK.
@@ -307,8 +307,8 @@ that the spec doesn't document are printed as "not in spec".
 
 ## Contributing
 
-Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the development setup and checks, and please follow the [code of conduct](CODE_OF_CONDUCT.md). Report security problems privately as described in [SECURITY.md](SECURITY.md).
+Issues and pull requests are welcome. See [CONTRIBUTING.md](https://github.com/chinmayadas/hostfully-python/blob/main/CONTRIBUTING.md) for the development setup and checks, and please follow the [code of conduct](https://github.com/chinmayadas/hostfully-python/blob/main/CODE_OF_CONDUCT.md). Report security problems privately as described in [SECURITY.md](https://github.com/chinmayadas/hostfully-python/blob/main/SECURITY.md).
 
 ## License
 
-MIT. See [LICENSE](LICENSE). The vendored OpenAPI definitions in `spec/` are Hostfully's, published under the Apache 2.0 license.
+MIT. See [LICENSE](https://github.com/chinmayadas/hostfully-python/blob/main/LICENSE). The vendored OpenAPI definitions in `spec/` are Hostfully's, published under the Apache 2.0 license.
