@@ -11,6 +11,8 @@ import pytest
 from pytest_httpx import HTTPXMock
 
 from hostfully import (
+    APIConfigurationError,
+    AsyncClient,
     UnexpectedResponseError,
     APITimeoutError,
     AuthenticationError,
@@ -332,3 +334,32 @@ def test_list_all_stops_on_a_repeated_cursor(httpx_mock: HTTPXMock):
     with pytest.raises(UnexpectedResponseError, match="cursor it had already returned"):
         client().leads.list_all(agency_uid="a1")
     assert len(httpx_mock.get_requests()) == 3
+
+
+
+# --- request origin -------------------------------------------------------------------
+
+@pytest.mark.parametrize("url", ["https://evil.example/steal", "https://api.test:8443/api/v3.3/leads",
+                                 "http://api.test/api/v3.3/leads", "https://api.test.evil.example/api"])
+def test_requests_outside_the_configured_origin_are_never_sent(httpx_mock: HTTPXMock, url):
+    """Credentials are attached to every request, so the final URL must stay on base_url's origin."""
+    with pytest.raises(APIConfigurationError, match="outside the configured API origin"):
+        client().agencies._request("GET", url)
+    assert httpx_mock.get_requests() == []
+
+
+@pytest.mark.asyncio
+async def test_async_requests_outside_the_configured_origin_are_never_sent(httpx_mock: HTTPXMock):
+    settings = Settings(api_key="k", base_url=BASE, allow_custom_base_url=True, max_retries=0)
+    async with AsyncClient(settings=settings) as async_client:
+        with pytest.raises(APIConfigurationError):
+            await async_client.agencies._arequest("GET", "https://evil.example/steal")
+    assert httpx_mock.get_requests() == []
+
+
+def test_requests_keep_a_base_url_path_prefix(httpx_mock: HTTPXMock):
+    settings = Settings(api_key="k", base_url="https://proxy.test/hostfully", allow_custom_base_url=True,
+                        max_retries=0)
+    httpx_mock.add_response(json={"agencies": []})
+    Client(settings=settings).agencies.list()
+    assert httpx_mock.get_request().url.path == "/hostfully/api/v3.3/agencies"

@@ -100,6 +100,22 @@ MODULE_RESERVED = {
 CLIENT_RESERVED = {"settings", "api_version", "close", "aclose"}
 
 
+_PATH_SEGMENT = re.compile(r"[A-Za-z0-9._~-]+|\{[A-Za-z_][A-Za-z0-9_]*\}")
+
+
+def check_operation_path(path: str) -> str:
+    """
+    Operation paths become request URLs relative to the configured API host, so
+    they must be plain '/api/...' templates: no scheme or host, no empty, '.' or
+    '..' segments, no query or fragment, only safe characters.
+    """
+    segments = path.split("/")
+    if (not path.startswith("/api/") or "//" in path
+            or any(seg in (".", "..") or not _PATH_SEGMENT.fullmatch(seg) for seg in segments[1:])):
+        raise GenerationError(f"operation path {path!r} is not a relative /api/... path")
+    return path
+
+
 def check_identifier(name: str, what: str) -> str:
     """Rejects anything that is not a plain ASCII Python identifier (and not a keyword)."""
     if not ASCII_IDENTIFIER.fullmatch(name) or keyword.iskeyword(name) or name in ("None", "True", "False"):
@@ -363,7 +379,7 @@ def render_models(spec: Dict[str, Any], version: str) -> str:
 class Op:
     def __init__(self, spec: Dict[str, Any], path: str, method: str, op: Dict[str, Any]):
         self.spec = spec
-        self.path = path
+        self.path = check_operation_path(path)
         self.method = method.upper()
         self.op = op
         self.npath = normalize_path(path)

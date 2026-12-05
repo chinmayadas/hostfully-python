@@ -78,6 +78,9 @@ A rewrite of the SDK around Hostfully's published OpenAPI definitions.
   `UnexpectedResponseError` instead of returning `None`, an empty list or a
   raw `AttributeError`. Methods that can return nothing (an empty body) are
   annotated `Optional[...]`.
+- Every request is checked before it is sent: its scheme, host, port and
+  path prefix must match `base_url`. The generator only accepts operation
+  paths that are relative `/api/...` templates.
 - Path parameters `.` and `..` are rejected (they would change the endpoint),
   documented query parameters win over `extra_query`, and `list_all` refuses a
   `_cursor` in `extra_query` and stops if the API repeats a cursor.
