@@ -382,3 +382,18 @@ async def test_async_empty_list_responses_are_empty_pages(httpx_mock: HTTPXMock)
     async with AsyncClient(settings=settings) as async_client:
         assert len((await async_client.leads.alist(agency_uid="a1")).data) == 0
         assert await async_client.leads.alist_all(agency_uid="a1") == []
+
+
+
+def test_default_error_message_uses_the_standard_reason_phrase(httpx_mock: HTTPXMock):
+    """The server's status-line reason phrase is upstream text and is not repeated."""
+    httpx_mock.add_callback(lambda request: httpx.Response(
+        404, request=request, extensions={"reason_phrase": b"Guest jane@example.com missing"}))
+    httpx_mock.add_response(status_code=499)  # no standard phrase
+    with pytest.raises(InvalidRequestError) as info:
+        client().leads.get("l1")
+    assert info.value.message == "HTTP 404 Not Found"
+    assert "jane" not in str(info.value)
+    with pytest.raises(InvalidRequestError) as info:
+        client().leads.get("l1")
+    assert info.value.message == "HTTP 499"
