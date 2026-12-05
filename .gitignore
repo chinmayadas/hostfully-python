@@ -1,133 +1,311 @@
 # ==============================================================================
+# Secrets & credentials (never commit these)
+# ==============================================================================
+.env
+.env.*
+!.env.example
+!.env.sample
+.envrc
+.secrets/
+secrets.json
+secrets.yaml
+secrets.yml
+credentials.json
+client_secret*.json
+service-account*.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.ppk
+id_rsa*
+id_ecdsa*
+id_ed25519*
+*.kdbx
+.netrc
+.pypirc
+.npmrc
+.aws/
+*.tfstate
+*.tfstate.*
+.terraform/
+
+
+# ==============================================================================
+# AI coding assistants & agent harnesses
+# (local settings, memories, rules and caches; remove a line if your team
+# deliberately shares that tool's configuration)
+# ==============================================================================
+
+# Claude Code
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+.mcp.json
+
+# OpenAI Codex
+.codex/
+AGENTS.md
+AGENTS.override.md
+
+# Google Antigravity / Gemini CLI
+.agent/
+.agents/
+.antigravity/
+.gemini/
+GEMINI.md
+
+# Cursor
+.cursor/
+.cursorrules
+.cursorignore
+.cursorindexingignore
+
+# Windsurf / Codeium
+.windsurf/
+.windsurfrules
+.codeium/
+
+# GitHub Copilot (custom instructions and prompts)
+.github/copilot-instructions.md
+.github/instructions/
+.github/prompts/
+.github/chatmodes/
+.copilot/
+
+# Aider
+.aider*
+
+# Continue, Cline, Roo, Kiro, Amazon Q, Junie, Trae, OpenCode, Augment, Cody, Qwen
+.continue/
+.cline/
+.clinerules
+.roo/
+.roomodes
+.kiro/
+.amazonq/
+.junie/
+.trae/
+.opencode/
+.augment/
+.cody/
+.qwen/
+.goosehints
+
+
+# ==============================================================================
 # Python
 # ==============================================================================
 
-# Byte-compiled / optimized / C extensions
+# Byte-compiled / optimized files
 __pycache__/
 *.py[cod]
 *$py.class
-*.so
 
 # C extensions
 *.so
 
 # Distribution / packaging
-build/
-dist/
-downloads/
-eggs/
+/build/
+/dist/
+/downloads/
+/eggs/
 .eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
+/lib/
+/lib64/
+/parts/
+/sdist/
+/var/
+/wheels/
 share/python-wheels/
 *.egg-info/
 .installed.cfg
 *.egg
 MANIFEST
+pip-wheel-metadata/
 
-# PyInstaller
-# Usually dist/ but behave nicely
+# PyInstaller (the spec/ directory of OpenAPI files is not affected)
 *.spec
 
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
 
-# ==============================================================================
-# Virtual Environments
-# ==============================================================================
-.env
-.venv
-env/
+# Virtual environments and tool-managed interpreters
+.venv/
 venv/
+env/
 ENV/
-env.bak
-venv.bak
+env.bak/
+venv.bak/
+__pypackages__/
+.pdm-python
+.pdm-build/
+.python-version
 
-
-# ==============================================================================
-# Testing & Coverage Reports
-# ==============================================================================
-
-# Pytest
+# Testing & coverage
 .pytest_cache/
 pytestdebug.log
 pytest-html/
 junit/
-
-# Coverage
+.tox/
+.nox/
+.hypothesis/
 .coverage
 .coverage.*
 coverage.xml
+*.cover
+*.py,cover
 htmlcov/
-.tox/
+cover/
+nosetests.xml
+
+# Type checkers, linters & caches
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pytype/
+.pyre/
+.ruff_cache/
+.cache/
+
+# Profiling
+*.prof
+.benchmarks/
+
+# Jupyter / IPython
+.ipynb_checkpoints/
+profile_default/
+ipython_config.py
+
+# Documentation builds
+docs/_build/
+/site/
 
 
 # ==============================================================================
-# Secrets & Credentials
+# Other languages (in case tooling or examples add them)
 # ==============================================================================
 
-# Environment variables
-# Never commit your API keys or other secrets!
-.env
-.env.*
-!.env.example
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-store/
+
+# JVM (Java, Kotlin, Gradle, Maven)
+*.class
+.gradle/
+target/
+
+# Go
+*.test
+
+# Rust: target/ (above)
+
+# C / C++ / native build output
+*.o
+*.obj
+*.a
+*.lib
+*.dylib
+*.dll
+*.exe
 
 
 # ==============================================================================
-# IDEs & Editors
+# IDEs & editors
 # ==============================================================================
 
-# JetBrains IDEs (PyCharm, IntelliJ, etc.)
+# JetBrains (PyCharm, IntelliJ, ...)
 .idea/
+*.iml
+out/
 
 # VS Code
 .vscode/
+*.code-workspace
+.history/
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+
+# Zed, Fleet, Nova
+.zed/
+.fleet/
+.nova/
 
 # Sublime Text
 *.sublime-project
 *.sublime-workspace
 
-# Netbeans
-/nbproject/
+# Vim / Emacs
+*.swp
+*.swo
+*~
+Session.vim
+.netrwhist
+\#*\#
+.\#*
+.projectile
 
-# Spyder
+# Eclipse / PyDev / NetBeans / Spyder / Rope
+.project
+.pydevproject
+.classpath
+.settings/
+/nbproject/
 .spyderproject
 .spyproject
+.ropeproject
 
 
 # ==============================================================================
-# OS-specific files
+# Operating systems
 # ==============================================================================
 
 # macOS
 .DS_Store
 .AppleDouble
 .LSOverride
+._*
+.Spotlight-V100
+.Trashes
+.fseventsd
+.TemporaryItems
 
 # Windows
 Thumbs.db
 ehthumbs.db
 ehthumbs_vista.db
+desktop.ini
+$RECYCLE.BIN/
 *.stackdump
+*.lnk
+
+# Linux
+.directory
+.Trash-*
+.nfs*
 
 
 # ==============================================================================
-# Logs & Databases
+# Logs, databases, temporary files
 # ==============================================================================
 *.log
+logs/
 *.db
+*.sqlite
 *.sqlite3
-
-
-# ==============================================================================
-# Jupyter Notebook
-# ==============================================================================
-.ipynb_checkpoints
-
-
-# ==============================================================================
-# Sphinx Documentation
-# ==============================================================================
-docs/_build/
+*.tmp
+*.temp
+*.bak
+*.orig
+*.rej
+tmp/
