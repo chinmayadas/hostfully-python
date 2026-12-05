@@ -137,10 +137,15 @@ class BaseResource:
         """
         Turns a successful response into the documented value.
 
-        An empty body is None. Any other body must have the documented shape;
+        An empty body is None (an empty page for list calls). Any other body must
+        have the documented shape;
         otherwise ValueError (reported as UnexpectedResponseError).
         """
         if spec.kind == "none" or response.status_code == 204 or not response.content:
+            if spec.kind == "list":
+                # An empty answer to a list call is an empty page, as the return type says.
+                return TypeAdapter(APIListResponse[spec.model]).validate_python(  # type: ignore[name-defined]
+                    {"data": []})
             return None
         try:
             data = response.json()

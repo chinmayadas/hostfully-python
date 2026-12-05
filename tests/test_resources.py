@@ -363,3 +363,22 @@ def test_requests_keep_a_base_url_path_prefix(httpx_mock: HTTPXMock):
     httpx_mock.add_response(json={"agencies": []})
     Client(settings=settings).agencies.list()
     assert httpx_mock.get_request().url.path == "/hostfully/api/v3.3/agencies"
+
+
+
+@pytest.mark.parametrize("status", [200, 204])
+def test_empty_list_responses_are_empty_pages(httpx_mock: HTTPXMock, status):
+    httpx_mock.add_response(status_code=status, content=b"", is_reusable=True)
+    c = client()
+    page = c.leads.list(agency_uid="a1")
+    assert len(page.data) == 0 and not page.pagination.has_next_page
+    assert c.leads.list_all(agency_uid="a1") == []
+
+
+@pytest.mark.asyncio
+async def test_async_empty_list_responses_are_empty_pages(httpx_mock: HTTPXMock):
+    httpx_mock.add_response(status_code=204, is_reusable=True)
+    settings = Settings(api_key="k", base_url=BASE, allow_custom_base_url=True, max_retries=0)
+    async with AsyncClient(settings=settings) as async_client:
+        assert len((await async_client.leads.alist(agency_uid="a1")).data) == 0
+        assert await async_client.leads.alist_all(agency_uid="a1") == []

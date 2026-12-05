@@ -76,8 +76,8 @@ A rewrite of the SDK around Hostfully's published OpenAPI definitions.
   response values they rejected.
 - Responses that aren't the documented shape, and redirects, raise the new
   `UnexpectedResponseError` instead of returning `None`, an empty list or a
-  raw `AttributeError`. Methods that can return nothing (an empty body) are
-  annotated `Optional[...]`.
+  raw `AttributeError`. An empty body is `None` for single-object calls
+  (annotated `Optional[...]`) and an empty page for list calls.
 - Every request is checked before it is sent: its scheme, host, port and
   path prefix must match `base_url`. The generator only accepts operation
   paths that are relative `/api/...` templates.
