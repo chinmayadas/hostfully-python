@@ -6,11 +6,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hostfully-python"
-version = "1.0.15"
+dynamic = ["version"]
 authors = [
   { name="Chinmaya Das", email="chinmayak.das@gmail.com" },
 ]
-description = "A modern, typed, and asynchronous-ready Python client for the Hostfully PMS API."
+description = "Unofficial typed, sync and async Python client for the Hostfully PMS API (v3.1-v3.3)."
 readme = "README.md"
 license = { file="LICENSE" }
 requires-python = ">=3.9"
@@ -43,6 +43,9 @@ test = [
     "respx>=0.20.0",
     "pytest-asyncio>=0.21.0"  # Switched from anyio to asyncio
 ]
+
+[tool.setuptools.dynamic]
+version = { attr = "hostfully.__version__" }
 
 [tool.setuptools]
 # This tells setuptools to find all packages under the 'src' directory

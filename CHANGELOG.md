@@ -1,0 +1,60 @@
+# Changelog
+
+All notable changes to this project are documented here. The project follows
+[Semantic Versioning](https://semver.org/).
+
+## 2.0.0
+
+A rewrite of the SDK around Hostfully's published OpenAPI definitions.
+
+### Added
+
+- **Hostfully API v3.3**, now the default version: group bookings
+  (`client.group_bookings`) and order adjustments (`client.order_adjustments`).
+- **Every documented endpoint** of API v3.0-v3.3, generated from the vendored
+  specs in `spec/` by `tools/generate.py`. Previously missing endpoints include
+  all lead actions (`cancel`, `put_on_hold`, `mark_as_booked`, ...), job
+  actions, multi-unit properties, unit types, units, threads, promo codes,
+  direct booking site settings, photos, reviews statistics and bulk endpoints.
+- **API version registry and deprecation policy** (`hostfully.versions`).
+  Deprecated versions emit `HostfullyDeprecationWarning`; removed or unknown
+  versions raise `UnsupportedAPIVersionError`.
+- **Partner OAuth access tokens**: `Client(access_token=...)` /
+  `HOSTFULLY_ACCESS_TOKEN`.
+- `base_url` setting (`HOSTFULLY_BASE_URL`) to override the API host.
+- `list_all()` / `alist_all()` on every cursor-paginated endpoint.
+- `extra_query=` on every method, for query parameters not in the spec.
+- Errors expose Hostfully's `apiErrorMessage`, the error `error_uid` and
+  `status_code`.
+- `Model.to_api()` serializes a model exactly as it is sent to the API.
+- Spec compliance tests for every operation of every version, and tests that
+  run every example against a spec-based mock.
+
+### Changed
+
+- **Breaking:** models and resources are generated per API version. Model
+  classes use the Hostfully schema names (e.g. `LeadApiV3_1CreationDto`) and
+  live in `hostfully.models.v3_x`; `hostfully.models` exports the latest
+  version. The hand-written modules such as `hostfully.models.property` and
+  `hostfully.endpoints.*` are gone.
+- **Breaking:** some method names and signatures changed to match the API:
+  path parameters are positional, query parameters are `snake_case` keyword
+  arguments (`cursor` and `limit` for `_cursor` and `_limit`), and resources
+  that never existed in the API (e.g. `client.rules`, `client.calendar`,
+  `client.pricing_periods_bulk`) were removed. See the README for the naming rules.
+- **Breaking:** the default API version is now v3.3.
+- The sandbox host is now `https://sandbox-api.hostfully.com`, as documented.
+- v3.0 requests use `/api/v3/`, the prefix Hostfully actually serves.
+- The `/api/version` endpoints (`client.version`) are called without a
+  version prefix and take the `Authorization` header they require.
+- Response fields and enum values the API adds later are kept instead of
+  causing validation errors.
+
+### Deprecated
+
+- Hostfully API **v3.0**. It still works but warns; support will be removed
+  in the next major release.
+
+## 1.x
+
+Hand-written client for API v3.0-v3.2.
