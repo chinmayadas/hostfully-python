@@ -19,6 +19,7 @@ from pydantic import SecretStr
 from ..config import Settings
 from .._compat import find_resource_override
 from ..exceptions import APIConfigurationError
+from ..versions import get_api_version
 
 # Set up a logger for the client module. This allows the SDK user to
 # control logging verbosity from their own application.
@@ -115,7 +116,10 @@ class BaseHostfullyClient:
         """
         self._client = http_client
         self.settings = settings
-        self._version = settings.api_version
+        # Enforces the deprecation policy (warns for deprecated versions). The
+        # stacklevel points the warning at the user's `Client(...)` call.
+        self.api_version = get_api_version(settings.api_version, stacklevel=4)
+        self._version = self.api_version.name
         
         # Trigger the factory method to attach all API resources.
         self._attach_resources()

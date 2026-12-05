@@ -46,7 +46,7 @@ async def test_async_client_initialization_with_invalid_version():
         Settings(api_key="test-key", api_version="v-invalid")
     
     # Check for a more stable part of the Pydantic error message.
-    assert "Input should be 'v3.0', 'v3.1' or 'v3.2'" in str(exc_info.value)
+    assert "Unsupported Hostfully API version 'v-invalid'" in str(exc_info.value)
 
 async def test_async_client_uses_correct_base_url_production(monkeypatch):
     """

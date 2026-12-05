@@ -28,6 +28,7 @@ from ..exceptions import (
 )
 from ..models.api_wrapper import APIListResponse
 from .._compat import resolve_model_for_version
+from ..versions import get_api_version
 
 # Generic type variable for Pydantic models.
 T = TypeVar("T")
@@ -186,7 +187,8 @@ class BaseResource:
             # Swap in the version-specific model override, if one exists.
             response_model = resolve_model_for_version(response_model, self._api_version)
         is_list_response = kwargs.pop("is_list_response", False)
-        full_path = f"api/{self._api_version}/{path}"
+        prefix = get_api_version(self._api_version, warn=False).path_prefix
+        full_path = f"{prefix}/{path}"
         if 'params' in kwargs and kwargs.get('params') and 'startingAfter' in kwargs['params']:
             kwargs['params']['_cursor'] = kwargs['params'].pop('startingAfter')
         return full_path, response_model, is_list_response

@@ -1,13 +1,10 @@
 """
 Manages configuration for the Hostfully API client.
 """
-import os
-from typing import Literal
-from pydantic import Field, SecretStr, computed_field
+from pydantic import Field, SecretStr, computed_field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-# Supported Hostfully API versions
-ApiVersion = Literal["v3.0", "v3.1", "v3.2"]
+from .versions import DEFAULT_VERSION, VERSIONS, VersionStatus, normalize_version, supported_versions
 
 class Settings(BaseSettings):
     """
@@ -29,9 +26,9 @@ class Settings(BaseSettings):
     )
 
     # API Behavior
-    api_version: ApiVersion = Field(
-        "v3.2",
-        description="Target Hostfully API version."
+    api_version: str = Field(
+        DEFAULT_VERSION,
+        description="Target Hostfully API version, e.g. 'v3.2'. See hostfully.versions.",
     )
     sandbox_mode: bool = Field(
         False,
@@ -45,6 +42,18 @@ class Settings(BaseSettings):
         3,
         description="Number of retries on transient network errors or 5xx server errors."
     )
+
+    @field_validator("api_version", mode="before")
+    @classmethod
+    def _validate_api_version(cls, value: object) -> str:
+        name = normalize_version(str(value))
+        version = VERSIONS.get(name)
+        if version is None or version.status is VersionStatus.REMOVED:
+            raise ValueError(
+                f"Unsupported Hostfully API version '{value}'. "
+                f"Supported versions: {', '.join(supported_versions())}."
+            )
+        return name
 
     @computed_field
     @property

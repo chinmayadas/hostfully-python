@@ -33,7 +33,9 @@ from .exceptions import (
     APITimeoutError,
     APIConfigurationError,
     APIVersionMismatchError,
+    UnsupportedAPIVersionError,
 )
+from .versions import HostfullyDeprecationWarning
 
 __all__ = [
     "Client",
@@ -47,4 +49,6 @@ __all__ = [
     "APITimeoutError",
     "APIConfigurationError",
     "APIVersionMismatchError",
+    "UnsupportedAPIVersionError",
+    "HostfullyDeprecationWarning",
 ]

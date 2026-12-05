@@ -44,7 +44,7 @@ def test_client_initialization_with_invalid_version():
     with pytest.raises(ValidationError) as exc_info:
         Settings(api_key="test-key", api_version="v-invalid")
     
-    assert "Input should be 'v3.0', 'v3.1' or 'v3.2'" in str(exc_info.value)
+    assert "Unsupported Hostfully API version 'v-invalid'" in str(exc_info.value)
 
 def test_client_uses_correct_base_url_production(monkeypatch):
     """
@@ -127,7 +127,9 @@ def test_client_context_manager_closes():
 
 def test_resource_unavailable_in_older_version():
     """Resources added in later API versions are not attached to older clients."""
-    client = Client(settings=Settings(api_key="k", api_version="v3.0"))
+    from hostfully import HostfullyDeprecationWarning
+    with pytest.warns(HostfullyDeprecationWarning):
+        client = Client(settings=Settings(api_key="k", api_version="v3.0"))
     assert not hasattr(client, "dbs")
     with pytest.raises(AttributeError, match="not available in Hostfully API version v3.0"):
         client.dbs

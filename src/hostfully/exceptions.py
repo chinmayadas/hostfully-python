@@ -143,3 +143,12 @@ class APIVersionMismatchError(HostfullyException):
     """
     def __init__(self, message: str = "Configured API version does not match the account's version.", **kwargs):
         super().__init__(message, **kwargs)
+
+
+class UnsupportedAPIVersionError(APIConfigurationError):
+    """
+    Raised when the configured Hostfully API version is unknown to the SDK or
+    has been removed from it. See ``hostfully.versions`` for the policy.
+    """
+    def __init__(self, message: str = "Unsupported Hostfully API version.", **kwargs):
+        super().__init__(message, **kwargs)
