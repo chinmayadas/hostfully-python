@@ -40,26 +40,37 @@ class HostfullyException(Exception):
         self.http_method = http_method
         self.url = url
         self.response = response
+        self.status_code: Optional[int] = getattr(response, "status_code", None)
+        # Hostfully's error identifier; quote it when contacting Hostfully support.
+        self.error_uid: Optional[str] = None
+        self.body: Any = None
 
-        # Attempt to parse a more specific error message from Hostfully's JSON response body.
-        # This provides more context than a generic HTTP status error.
+        # Hostfully returns errors as {"uid": ..., "apiErrorMessage": ...} or
+        # {"uid": ..., "apiErrorCode": ...}; prefer that over the generic message.
         try:
-            if response and response.text:
-                error_data = response.json()
-                # Hostfully often returns errors in a {"error": "message"} structure.
-                self.message = error_data.get("error", message)
-        except (json.JSONDecodeError, AttributeError):
-            # If the response is not valid JSON or doesn't have the expected structure,
-            # we'll just stick with the original message.
+            if response is not None and response.content:
+                self.body = response.json()
+        except (ValueError, AttributeError):
             pass
+        if isinstance(self.body, dict):
+            self.error_uid = self.body.get("uid")
+            for key in ("apiErrorMessage", "apiErrorCode", "error", "message"):
+                if self.body.get(key):
+                    self.message = str(self.body[key])
+                    break
 
         super().__init__(self.message)
 
     def __str__(self) -> str:
         """Provide a detailed error message including the request context for debugging."""
+        text = self.message
+        if self.status_code:
+            text = f"[{self.status_code}] {text}"
+        if self.error_uid:
+            text += f" (error uid: {self.error_uid})"
         if self.http_method and self.url:
-            return f"{self.message}\nRequest: {self.http_method} {self.url}"
-        return self.message
+            text += f"\nRequest: {self.http_method} {self.url}"
+        return text
 
 
 class AuthenticationError(HostfullyException):

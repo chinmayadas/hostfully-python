@@ -70,8 +70,8 @@ def test_removed_version_raises(monkeypatch):
 def test_v30_requests_use_the_api_v3_prefix(httpx_mock: HTTPXMock):
     """v3.0 is served under /api/v3/, not /api/v3.0/."""
     settings = Settings(api_key="k", api_version="v3.0", sandbox_mode=False, max_retries=0)
-    httpx_mock.add_response(url="https://api.hostfully.com/api/v3/tags", json={"tags": []})
+    httpx_mock.add_response(url="https://api.hostfully.com/api/v3/agencies", json={"agencies": []})
 
     with pytest.warns(HostfullyDeprecationWarning):
         client = Client(settings=settings)
-    client.tags.list()
+    client.agencies.list()

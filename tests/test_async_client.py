@@ -9,20 +9,9 @@ from hostfully import AsyncClient
 from hostfully.config import Settings
 from hostfully.exceptions import APIConfigurationError
 
-# A list of all expected resource attributes on the client instance
-EXPECTED_RESOURCES = [
-    "agencies", "amenities", "available_amenities", "available_property_rules",
-    "calendar", "channels", "custom_amenities", "custom_data",
-    "custom_data_fields", "dbs", "employees", "extra_guests", "fees",
-    "guests", "icals", "jobs", "leads", "messages", "multi_units",
-    "orders", "owner_adjustments", "owners", "photos", "pin_codes",
-    "pricing_periods", "pricing_periods_bulk", "properties",
-    "property_calendar", "property_channel_links", "property_descriptions",
-    "property_ownership", "property_pricing_rules", "property_rules", "quotes",
-    "rate_multipliers", "reviews", "reviews_bulk", "rooms", "rooms_bulk",
-    "rules", "service_providers", "services", "sub_units", "tags", "threads",
-    "transactions", "unit_types", "units", "version", "webhooks",
-]
+# Every resource of the default API version must be attached to the client.
+from hostfully.resources import latest as _latest
+EXPECTED_RESOURCES = sorted(_latest.RESOURCES)
 
 async def test_async_client_initialization_success():
     """
@@ -90,16 +79,16 @@ async def test_async_client_sends_api_key_header(httpx_mock: HTTPXMock, monkeypa
     async_client = AsyncClient(settings=settings)
 
     # The mock URL must match the client's configured base URL.
-    mock_url = f"{settings.effective_base_url}/api/v3.2/version"
+    mock_url = f"{settings.effective_base_url}/api/{settings.api_version}/agencies"
     httpx_mock.add_response(
         method="GET",
         url=mock_url,
-        json={"version": "V3.2"},
+        json={"agencies": []},
         status_code=200
     )
 
     # Make a request
-    await async_client.version.aget()
+    await async_client.agencies.alist()
 
     # Assert that the request had the correct header
     sent_requests = httpx_mock.get_requests()

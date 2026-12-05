@@ -4,7 +4,7 @@ Unit tests for the custom exceptions module.
 import httpx
 import pytest
 
-from hostfully.exceptions import HostfullyException, InvalidRequestError
+from hostfully.exceptions import AuthenticationError, HostfullyException, InvalidRequestError
 
 def test_hostfully_exception_basic_message():
     """
@@ -70,5 +70,30 @@ def test_subclass_exceptions_inherit_behavior():
     # The message should be parsed from the response
     assert exc.message == "Agency UID is required."
     # The string representation should include the request context
-    expected_str = "Agency UID is required.\nRequest: GET https://api.hostfully.com/properties"
+    expected_str = "[400] Agency UID is required.\nRequest: GET https://api.hostfully.com/properties"
     assert str(exc) == expected_str
+
+
+def test_hostfully_error_body_is_parsed():
+    """Hostfully's own error format: {"uid": ..., "apiErrorMessage": ...}."""
+    response = httpx.Response(
+        status_code=401,
+        json={"uid": "379e013c", "apiErrorMessage": "Could not identify the requesting entity"},
+        request=httpx.Request("GET", "https://api.hostfully.com/api/v3.3/agencies"),
+    )
+    exc = AuthenticationError(http_method="GET", url="https://api.hostfully.com/api/v3.3/agencies", response=response)
+
+    assert exc.message == "Could not identify the requesting entity"
+    assert exc.error_uid == "379e013c"
+    assert exc.status_code == 401
+    assert str(exc).startswith("[401] Could not identify the requesting entity (error uid: 379e013c)")
+
+
+def test_api_error_code_is_used_when_there_is_no_message():
+    response = httpx.Response(
+        status_code=400,
+        json={"uid": "u1", "apiErrorCode": "'Authorization' request header is required"},
+        request=httpx.Request("GET", "https://api.hostfully.com/api/version"),
+    )
+    exc = InvalidRequestError(response=response)
+    assert exc.message == "'Authorization' request header is required"
