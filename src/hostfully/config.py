@@ -2,6 +2,7 @@
 Manages configuration for the Hostfully API client.
 """
 from typing import Optional
+from urllib.parse import urlsplit
 
 from pydantic import Field, SecretStr, computed_field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -11,6 +12,7 @@ from .versions import DEFAULT_VERSION, VERSIONS, VersionStatus, normalize_versio
 PRODUCTION_BASE_URL = "https://api.hostfully.com"
 # The sandbox host named in the v3.2+ API reference.
 SANDBOX_BASE_URL = "https://sandbox-api.hostfully.com"
+LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 
 
 class Settings(BaseSettings):
@@ -73,6 +75,20 @@ class Settings(BaseSettings):
                 f"Supported versions: {', '.join(supported_versions())}."
             )
         return name
+
+    @field_validator("base_url")
+    @classmethod
+    def _require_https(cls, value: Optional[str]) -> Optional[str]:
+        """Credentials are sent with every request, so only HTTPS is allowed (plain HTTP only for localhost)."""
+        if value is None:
+            return None
+        parts = urlsplit(value.strip())
+        if not parts.hostname:
+            raise ValueError(f"base_url must be an absolute URL, got {value!r}")
+        local = parts.hostname in LOCAL_HOSTS
+        if parts.scheme != "https" and not (parts.scheme == "http" and local):
+            raise ValueError("base_url must use https:// (plain http:// is only allowed for localhost)")
+        return value.strip()
 
     @field_validator("api_key", "access_token", mode="before")
     @classmethod

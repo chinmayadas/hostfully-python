@@ -71,7 +71,7 @@ Settings come from environment variables (or a `.env` file) and can be overridde
 | `access_token`    | `HOSTFULLY_ACCESS_TOKEN`    | *(none)*   | Partner OAuth access token. Takes precedence over `api_key`. |
 | `api_version`     | `HOSTFULLY_API_VERSION`     | `v3.3`     | API version of your account: `v3.0` (deprecated), `v3.1`, `v3.2` or `v3.3`. |
 | `sandbox_mode`    | `HOSTFULLY_SANDBOX_MODE`    | `False`    | Use the sandbox (`https://sandbox-api.hostfully.com`). |
-| `base_url`        | `HOSTFULLY_BASE_URL`        | *(none)*   | Overrides the API host, e.g. for a proxy. Takes precedence over `sandbox_mode`. |
+| `base_url`        | `HOSTFULLY_BASE_URL`        | *(none)*   | Overrides the API host, e.g. for a proxy. Must use `https://` (plain `http://` only for localhost). Takes precedence over `sandbox_mode`. |
 | `request_timeout` | `HOSTFULLY_REQUEST_TIMEOUT` | `30.0`     | Request timeout in seconds. |
 | `max_retries`     | `HOSTFULLY_MAX_RETRIES`     | `3`        | Retries on transient failures (see [Retries](#retries-and-rate-limits)). `0` disables. |
 

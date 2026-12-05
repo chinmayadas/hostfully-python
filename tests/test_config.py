@@ -103,3 +103,17 @@ def test_empty_credentials_count_as_missing(monkeypatch):
     monkeypatch.delenv("HOSTFULLY_ACCESS_TOKEN", raising=False)
     with pytest.raises(ValidationError, match="Missing credentials"):
         Settings()
+
+
+@pytest.mark.parametrize("url", ["http://api.hostfully.com", "ftp://api.hostfully.com", "api.hostfully.com",
+                                 "http://10.0.0.1:8080"])
+def test_base_url_must_be_https(url):
+    """The credentials go to base_url on every request, so plain HTTP is refused."""
+    with pytest.raises(ValidationError, match="base_url must"):
+        Settings(api_key="k", base_url=url)
+
+
+@pytest.mark.parametrize("url", ["https://proxy.example.com", "http://localhost:8080", "http://127.0.0.1:9000",
+                                 "http://[::1]:8000"])
+def test_base_url_allows_https_and_local_http(url):
+    assert Settings(api_key="k", base_url=url).effective_base_url == url

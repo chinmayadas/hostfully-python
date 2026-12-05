@@ -57,6 +57,11 @@ A rewrite of the SDK around Hostfully's published OpenAPI definitions.
 
 - Support for Python 3.8 and 3.9, which have reached end of life. Python 3.10+ is required.
 
+### Security
+
+- `base_url` must use HTTPS, since credentials are sent with every request.
+  Plain HTTP is only accepted for localhost.
+
 ### Deprecated
 
 - Hostfully API **v3.0**. It still works but warns; support will be removed
