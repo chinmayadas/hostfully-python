@@ -272,9 +272,17 @@ HOSTFULLY_API_VERSION=v3.3
 HOSTFULLY_LIVE=1 pytest tests/live -v -rP
 ```
 
-The tests are read-only; add `HOSTFULLY_LIVE_WRITE=1` to also create and delete
-a test webhook. Fields the API returns that the spec doesn't document are
-printed as "not in spec".
+`tests/live/test_sandbox.py` is a quick, read-only smoke test. Add
+`HOSTFULLY_LIVE_WRITE=1` to also run `tests/live/test_sandbox_lifecycle.py`,
+which walks the whole API step by step: it creates a test property and
+exercises everything attached to it, runs bookings through each lead workflow,
+creates agency-level objects, and deletes everything it created at the end.
+`HOSTFULLY_LIVE_MODIFY_EXISTING=1` adds no-op updates of existing employees,
+owners and rate multipliers. The API version migration is never called.
+
+At the end, a coverage report lists which operations succeeded, which the API
+rejected, and which were not called, with the reason. Fields the API returns
+that the spec doesn't document are printed as "not in spec".
 
 ## Contributing
 
