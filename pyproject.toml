@@ -57,3 +57,4 @@ packages = {find = {where = ["src"]}}
 # This enables native support for `async def` test functions.
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
+markers = ["live: calls the real Hostfully sandbox; skipped unless HOSTFULLY_LIVE=1"]

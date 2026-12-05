@@ -256,6 +256,26 @@ Never edit the generated files by hand; change the generator (naming rules live 
 
 To add a new API version: add it to `VERSIONS` in `tools/fetch_specs.py` and `tools/generate.py`, register it in `hostfully/versions.py`, then fetch, generate and test. To deprecate or remove one, change its status in `hostfully/versions.py`.
 
+### Live sandbox tests
+
+`tests/live/` checks the SDK against the real Hostfully sandbox. It is skipped
+unless you opt in, and refuses to run against production. Put your sandbox
+credentials in a gitignored `.env` file at the repository root:
+
+```
+HOSTFULLY_API_KEY=your-sandbox-key
+HOSTFULLY_SANDBOX_MODE=true
+HOSTFULLY_API_VERSION=v3.3
+```
+
+```bash
+HOSTFULLY_LIVE=1 pytest tests/live -v -rP
+```
+
+The tests are read-only; add `HOSTFULLY_LIVE_WRITE=1` to also create and delete
+a test webhook. Fields the API returns that the spec doesn't document are
+printed as "not in spec".
+
 ## Contributing
 
 Issues and pull requests are welcome. Please run `pytest` and `python tools/generate.py --check` before opening a pull request.
