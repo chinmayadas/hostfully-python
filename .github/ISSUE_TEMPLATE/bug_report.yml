@@ -1,0 +1,71 @@
+name: Bug report
+description: Something in hostfully-python doesn't work as documented.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. **Security problems must not be reported here**: use the repository's Security tab → "Report a vulnerability" instead.
+        Problems with the Hostfully API itself (not this client) should go to Hostfully at api@hostfully.com.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Code to reproduce
+      description: A minimal example. Replace UIDs, API keys and guest data with placeholders.
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: Error and traceback
+      description: The full error. If Hostfully returned an error UID, include it.
+      render: shell
+  - type: input
+    id: sdk-version
+    attributes:
+      label: hostfully-python version
+      description: "Output of: python -c \"import hostfully; print(hostfully.__version__)\""
+    validations:
+      required: true
+  - type: dropdown
+    id: api-version
+    attributes:
+      label: Hostfully API version
+      options:
+        - v3.3
+        - v3.2
+        - v3.1
+        - v3.0 (deprecated)
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Environment
+      options:
+        - Sandbox
+        - Production
+    validations:
+      required: true
+  - type: input
+    id: python-version
+    attributes:
+      label: Python version and operating system
+      placeholder: e.g. Python 3.12 on macOS 15
+    validations:
+      required: true
+  - type: checkboxes
+    id: no-secrets
+    attributes:
+      label: Before submitting
+      options:
+        - label: I removed API keys, access tokens and personal or guest data from this report.
+          required: true

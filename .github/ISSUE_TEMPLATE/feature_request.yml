@@ -1,0 +1,24 @@
+name: Feature request
+description: Suggest an improvement to hostfully-python.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This SDK is generated from Hostfully's published API. If what you need is a new Hostfully API capability, please ask Hostfully at api@hostfully.com.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe what you're trying to do and what gets in the way.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: How you'd like it to work, ideally with an example of the code you'd write.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
