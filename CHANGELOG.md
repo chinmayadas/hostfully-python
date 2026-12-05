@@ -61,6 +61,8 @@ A rewrite of the SDK around Hostfully's published OpenAPI definitions.
 
 - `base_url` must use HTTPS, since credentials are sent with every request.
   Plain HTTP is only accepted for localhost.
+- Errors no longer keep credentials: the API key and `Authorization` headers
+  of the request stored on an exception are replaced with `[redacted]`.
 
 ### Deprecated
 

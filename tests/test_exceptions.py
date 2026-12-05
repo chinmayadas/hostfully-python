@@ -97,3 +97,12 @@ def test_api_error_code_is_used_when_there_is_no_message():
     )
     exc = InvalidRequestError(response=response)
     assert exc.message == "'Authorization' request header is required"
+
+
+def test_credentials_are_redacted_from_the_request_kept_on_errors():
+    request = httpx.Request("GET", "https://api.hostfully.com/api/v3.3/agencies",
+                            headers={"X-HOSTFULLY-APIKEY": "secret-key", "Authorization": "secret-token"})
+    exc = AuthenticationError(response=httpx.Response(401, json={}, request=request))
+    assert exc.response.request.headers["X-HOSTFULLY-APIKEY"] == "[redacted]"
+    assert exc.response.request.headers["Authorization"] == "[redacted]"
+    assert "secret" not in repr(exc.response.request.headers)

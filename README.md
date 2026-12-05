@@ -165,7 +165,7 @@ Hostfully lists group booking creation and cancellation (`group_bookings.create`
 
 ### Error handling
 
-All errors inherit from `HostfullyException` and carry Hostfully's error message, its error UID (quote it when contacting Hostfully support) and the HTTP status.
+All errors inherit from `HostfullyException` and carry Hostfully's error message, its error UID (quote it when contacting Hostfully support) and the HTTP status. The request kept on an error (`e.response.request`) has its credential headers replaced with `[redacted]`, so logging or reporting errors never records your key.
 
 | Exception | When |
 | --- | --- |

@@ -194,3 +194,10 @@ def test_resources_appear_in_the_version_that_introduced_them(version, available
     for name in available:
         assert hasattr(newer, name)
         assert not hasattr(older, name)
+
+
+def test_api_errors_do_not_keep_the_api_key(httpx_mock: HTTPXMock):
+    httpx_mock.add_response(status_code=404, json={"apiErrorMessage": "Not found"})
+    with pytest.raises(InvalidRequestError) as info:
+        client().leads.get("l1")
+    assert info.value.response.request.headers["X-HOSTFULLY-APIKEY"] == "[redacted]"

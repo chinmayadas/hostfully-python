@@ -14,6 +14,23 @@ import json
 from typing import Optional, Any
 
 
+CREDENTIAL_HEADERS = ("X-HOSTFULLY-APIKEY", "Authorization")
+
+
+def _redact_credentials(response: Any) -> None:
+    """
+    Blanks the credential headers of the request kept on an exception, so that
+    error trackers or logs that serialize exceptions never record them. The
+    request has already been sent, so this does not affect it.
+    """
+    headers = getattr(getattr(response, "request", None), "headers", None)
+    if headers is None:
+        return
+    for name in CREDENTIAL_HEADERS:
+        if name in headers:
+            headers[name] = "[redacted]"
+
+
 class HostfullyException(Exception):
     """
     Base exception for all errors raised by the hostfully-python SDK.
@@ -40,6 +57,7 @@ class HostfullyException(Exception):
         self.http_method = http_method
         self.url = url
         self.response = response
+        _redact_credentials(response)
         self.status_code: Optional[int] = getattr(response, "status_code", None)
         # Hostfully's error identifier; quote it when contacting Hostfully support.
         self.error_uid: Optional[str] = None
