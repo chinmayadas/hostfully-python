@@ -17,6 +17,7 @@ import pytest
 from hostfully import Client, Settings
 
 from .. import spec_samples as ss
+from .guard import SANDBOX_ORIGINS, sandbox_refusal
 
 # Operations the live suites never call, and why (paths without the /api/v3.x prefix).
 NOT_EXERCISED = {
@@ -75,8 +76,9 @@ def live_settings() -> Settings:
         settings = Settings(_env_file=".env")  # tests/conftest.py disables .env for offline tests
     except Exception as e:  # missing credentials
         pytest.skip(f"sandbox credentials not configured: {e}")
-    if not settings.sandbox_mode and not settings.base_url:
-        pytest.skip("refusing to run live tests against production: set HOSTFULLY_SANDBOX_MODE=true")
+    refusal = sandbox_refusal(settings)
+    if refusal:
+        pytest.skip(refusal)
     _load_routes(settings.api_version)
     return settings
 
@@ -84,6 +86,8 @@ def live_settings() -> Settings:
 @pytest.fixture(scope="session")
 def live_client(live_settings):
     with Client(settings=live_settings) as client:
+        # Checked again on the client actually used, not only on the settings.
+        assert str(client._client.base_url).rstrip("/") in SANDBOX_ORIGINS, client._client.base_url
         client._client.event_hooks["response"].append(record)
         yield client
 
