@@ -1,0 +1,710 @@
+{
+  "index": "https://dev.hostfully.com/v3.3/llms.txt",
+  "pages": [
+    {
+      "sha256": "8106cc52f6e6396b558fa00db174621a89ce5cf140c01ae9098e03f0b258f19d",
+      "url": "https://dev.hostfully.com/reference/acceptbookingrequest.md"
+    },
+    {
+      "sha256": "d5ac8c1f0a80f258ff527b547326e04bd2769624032d2d6fbe84a42abe1bf543",
+      "url": "https://dev.hostfully.com/reference/acceptjob.md"
+    },
+    {
+      "sha256": "798707cca1d91d8e8c535509b321fe7efbb08515f282cf4c4ba39340c545a426",
+      "url": "https://dev.hostfully.com/reference/calculatequote.md"
+    },
+    {
+      "sha256": "c3cd99361940da7f6c13cdf3f757aef109c12e7ba90d976d7fc167b4c26558a7",
+      "url": "https://dev.hostfully.com/reference/cancel.md"
+    },
+    {
+      "sha256": "97172114074114aad88b0c93dcce3d4fefb746379cb741aa5e2bd65db69c6a97",
+      "url": "https://dev.hostfully.com/reference/cancelgroupbooking.md"
+    },
+    {
+      "sha256": "3d87535b77bb7196b86ac45c073359791ae1ee700b9e237673056c021679d1e4",
+      "url": "https://dev.hostfully.com/reference/changedates.md"
+    },
+    {
+      "sha256": "510ee13c9f006558c02350471a29d9e2fb2b3d3ce004fdd10f49b48973732f28",
+      "url": "https://dev.hostfully.com/reference/close.md"
+    },
+    {
+      "sha256": "fd8c26b59242d966dcd62f552b1f569e12e472fbc64a3be2c8fea8ede2acf5fd",
+      "url": "https://dev.hostfully.com/reference/create.md"
+    },
+    {
+      "sha256": "cb8043d8b2ccfb4c1f7ff6a24111f8a6c3e2db4832011dd9c6e14e97f45d1e94",
+      "url": "https://dev.hostfully.com/reference/create_1.md"
+    },
+    {
+      "sha256": "d180f8004853c676855580dd25abff8620daf9c98fd9b39752a3bb4afc88b76f",
+      "url": "https://dev.hostfully.com/reference/createfee.md"
+    },
+    {
+      "sha256": "4940a6977f024ff5a28175372e64ba57a6ead14c2a79d33f00214688122b91b8",
+      "url": "https://dev.hostfully.com/reference/creategroupbookinglead.md"
+    },
+    {
+      "sha256": "c410098c28d47d0a052f7e4fd7ea83a9b7058e7b70aa9d4eda07fe9bc38bb3ab",
+      "url": "https://dev.hostfully.com/reference/createlead.md"
+    },
+    {
+      "sha256": "26cc05324ad105f8787e15a63077d99db47f0fb42498852d591f54e260e18bcc",
+      "url": "https://dev.hostfully.com/reference/createmessage.md"
+    },
+    {
+      "sha256": "3d74b1ca91963393dc57fca7f10af2516f2197baf301d09026db11a2f720dd60",
+      "url": "https://dev.hostfully.com/reference/createorderadjustment.md"
+    },
+    {
+      "sha256": "3235ef5caf939b183c7de1ad2d5152d0865ff13c651510f83893226d5bed62e3",
+      "url": "https://dev.hostfully.com/reference/createowneradjustment.md"
+    },
+    {
+      "sha256": "b5ffac52b1d5c0289c9c7e51b7d26e9b8c745526b1f8a27d3e4bcc82dc47613b",
+      "url": "https://dev.hostfully.com/reference/createproperty.md"
+    },
+    {
+      "sha256": "3380a658cb4d8d29f9777b17f62eb32863ecad3fb258bf03142e28004d3abb58",
+      "url": "https://dev.hostfully.com/reference/createpropertyrule.md"
+    },
+    {
+      "sha256": "ca952b75ae405e4dbf45b66d85f62ed17f9c2839e8be9b7011de63c7c846f673",
+      "url": "https://dev.hostfully.com/reference/currentapiversion.md"
+    },
+    {
+      "sha256": "8cd08657ab095fbd72568e3eac24e0c6bcb8047ee2b8b058cb1c59df244bcd4a",
+      "url": "https://dev.hostfully.com/reference/declinebookingrequest.md"
+    },
+    {
+      "sha256": "b590f68a1d582fffad6fbddd14a62bfdf27fb8f168dc56575e83a4097289b7ce",
+      "url": "https://dev.hostfully.com/reference/declinejob.md"
+    },
+    {
+      "sha256": "9becb7878296c3ca52e4d25c9d0bb99d6903f00634cb279611593df4aa18b0bb",
+      "url": "https://dev.hostfully.com/reference/delete.md"
+    },
+    {
+      "sha256": "549058138ba9078057117f036d319cee81be13c7ce57141c022bf27a6abeb2e7",
+      "url": "https://dev.hostfully.com/reference/delete_1.md"
+    },
+    {
+      "sha256": "444adb9eeef299c6519d0ea2fe774595d2e9332d9596db56a83cf51123d9d6c8",
+      "url": "https://dev.hostfully.com/reference/delete_10.md"
+    },
+    {
+      "sha256": "aeb57fbfac3ca6bca74e25e6f1b487ae90307943bc549907f293463f95f77110",
+      "url": "https://dev.hostfully.com/reference/delete_11.md"
+    },
+    {
+      "sha256": "bb496f0388ec3da620560d1e51e60c7c540525cfdcfb564a7a6b79b4ebfe69cd",
+      "url": "https://dev.hostfully.com/reference/delete_12.md"
+    },
+    {
+      "sha256": "af6aebda2958dbcfc6cfec0e9e2b8939c794f5692ad6a1dc07d35698a86ffe31",
+      "url": "https://dev.hostfully.com/reference/delete_13.md"
+    },
+    {
+      "sha256": "9ee7ff7e28d58829168f8d4488ebe1e303bbd3aa08f21662036dc15e74c7e96e",
+      "url": "https://dev.hostfully.com/reference/delete_14.md"
+    },
+    {
+      "sha256": "e2145107d4c106a24d359482581baacbd14982dbb733647fddb0d5e051a8c0ea",
+      "url": "https://dev.hostfully.com/reference/delete_15.md"
+    },
+    {
+      "sha256": "47bdd547d27694c14e780101161f1d6fe3c0928990f2721fa0a62c763368f7dd",
+      "url": "https://dev.hostfully.com/reference/delete_2.md"
+    },
+    {
+      "sha256": "f4c037f260e92f7c6b2d5b2abfc87279774ddca8161631f2f8de6bbb4b8a7758",
+      "url": "https://dev.hostfully.com/reference/delete_3.md"
+    },
+    {
+      "sha256": "341e6fda507bcbb8fa9e599bc55834bf82ca481879d0bc61d43713db5b4ba5c1",
+      "url": "https://dev.hostfully.com/reference/delete_4.md"
+    },
+    {
+      "sha256": "fb1b4aa8e01bb0ced411674408bec2e2bcb95c50f44dc4d303256f6b5d727498",
+      "url": "https://dev.hostfully.com/reference/delete_5.md"
+    },
+    {
+      "sha256": "3766ea765939b5ccf5b1f34e9c49d647ac9474e5f3879062f8d2fa40365c804d",
+      "url": "https://dev.hostfully.com/reference/delete_6.md"
+    },
+    {
+      "sha256": "3ddc68dd3f62cd124ca263269ae08ff96add0b46ec48625ce1cc94474566cad7",
+      "url": "https://dev.hostfully.com/reference/delete_7.md"
+    },
+    {
+      "sha256": "37c03830d02e88a0f1afd0159777fb6cef943c156845618020237db87802ce26",
+      "url": "https://dev.hostfully.com/reference/delete_8.md"
+    },
+    {
+      "sha256": "9240464680548cf4b773d5f1c5379e7fcc65be16f5a2e2ece8ea2be4e48d8431",
+      "url": "https://dev.hostfully.com/reference/delete_9.md"
+    },
+    {
+      "sha256": "e048538736caf23276954d09f76c06a0158c93240bd06231f554166b878bc66f",
+      "url": "https://dev.hostfully.com/reference/deleteall.md"
+    },
+    {
+      "sha256": "acd3c2830419a348bb227f186e4bfee4d4308c515b10813b58f0ffbafb41caf7",
+      "url": "https://dev.hostfully.com/reference/deletebyuid.md"
+    },
+    {
+      "sha256": "7a20bf1f19e9cc9d3f47a4863ee3af602917d4262fa3cb03b9410bc18366e7dc",
+      "url": "https://dev.hostfully.com/reference/deletefee.md"
+    },
+    {
+      "sha256": "70292804af09ed3d20d8d2f7db5d65acd832089bf8ed4d2a1319ea17de5981b5",
+      "url": "https://dev.hostfully.com/reference/deleteorderadjustment.md"
+    },
+    {
+      "sha256": "0a740e689ada2119376177a02c623d9da96cfbf0219e2c51a4cb02cd73083de4",
+      "url": "https://dev.hostfully.com/reference/deleteowneradjustmentbyuid.md"
+    },
+    {
+      "sha256": "62b497fac51a033a47452b2ace2b7a523a60e8d78056920ca65bdca67baae77a",
+      "url": "https://dev.hostfully.com/reference/deletepropertybyuid.md"
+    },
+    {
+      "sha256": "5059b7c0d66a16e69c7aeb40dabe34b3d193599c3e6a5c73b5957f849c0bb596",
+      "url": "https://dev.hostfully.com/reference/deletepropertybyuid_1.md"
+    },
+    {
+      "sha256": "c61f68b314765f7ecf8a9d6770f39b0bdd9167edd3d75d088f0e45c022e0117c",
+      "url": "https://dev.hostfully.com/reference/deletepropertyrule.md"
+    },
+    {
+      "sha256": "4f43e4e6087fc457634cc41ff0ce815b4a3af1cba171137f44ddac58ee17aa87",
+      "url": "https://dev.hostfully.com/reference/execute.md"
+    },
+    {
+      "sha256": "7fd30562e3af2595372fd7c295a17df2725547221f8a148d0ff5c02f9599396c",
+      "url": "https://dev.hostfully.com/reference/extendhold.md"
+    },
+    {
+      "sha256": "1e343422a9fac04ab57b8daed45aebd58677fb12cd83a8fe1bee2b2b8dbf2c59",
+      "url": "https://dev.hostfully.com/reference/fetchextraguestsbylead.md"
+    },
+    {
+      "sha256": "9f357d10d924bb3ef13e1e7d5e9e021c5dbf3852d55356dbc6ad66cafe65d86e",
+      "url": "https://dev.hostfully.com/reference/findall.md"
+    },
+    {
+      "sha256": "161587109841f3c52ff906fd843934d973ac4801c77de6968a09b6f1e2294df5",
+      "url": "https://dev.hostfully.com/reference/findall_1.md"
+    },
+    {
+      "sha256": "ad58047bb5aa8ac6ab9515b279930fe25300de1e200628936896fc5ac134bc78",
+      "url": "https://dev.hostfully.com/reference/findall_2.md"
+    },
+    {
+      "sha256": "8f6fb0c9be8993dc35fddc4bf87ec15bdcaf223cfb02996df80cc375054da530",
+      "url": "https://dev.hostfully.com/reference/findall_3.md"
+    },
+    {
+      "sha256": "f63481a1a164b278697d0123b119267a269d257dce18200241cca44012d1e2b6",
+      "url": "https://dev.hostfully.com/reference/findall_4.md"
+    },
+    {
+      "sha256": "b728ad9b07bc65d860dbf9ea8627ef7053610199a7bbc87919a250c253b13bd8",
+      "url": "https://dev.hostfully.com/reference/findall_5.md"
+    },
+    {
+      "sha256": "41beb52f6da6bb809f6a90097f6913a7e0406d8970c97c0e594afdc3c26dd721",
+      "url": "https://dev.hostfully.com/reference/findall_6.md"
+    },
+    {
+      "sha256": "b13e875ddc2e87c642ad14541bf8bc71ae857eed17d6ee74e3610e74ddf6c584",
+      "url": "https://dev.hostfully.com/reference/findall_7.md"
+    },
+    {
+      "sha256": "5299e9a61d30ebab4a643b68edddc29ac16f6a4eb02807e62ba2294f696c3d54",
+      "url": "https://dev.hostfully.com/reference/findall_8.md"
+    },
+    {
+      "sha256": "89f5f33ec5b2c9d8a8269f0efa1cc7ca75c6ab3acc9c82cdfae1f08f720c7859",
+      "url": "https://dev.hostfully.com/reference/findallmessagesforagency.md"
+    },
+    {
+      "sha256": "952d4f2dba10972b67dab36ffb2cc27706f8890f2861875b9b173c0952909a71",
+      "url": "https://dev.hostfully.com/reference/findbyagencyuid.md"
+    },
+    {
+      "sha256": "d9024e8826a7d5a1248f86ec225e06901db1f02dccc60489a1a0526d956650d4",
+      "url": "https://dev.hostfully.com/reference/findbyhoteluid.md"
+    },
+    {
+      "sha256": "7e633b1ca6a23187e5960982afddb0790b193dff9f3c57c22700dea0990ff90a",
+      "url": "https://dev.hostfully.com/reference/findbypropertyuid.md"
+    },
+    {
+      "sha256": "0d7f71543cd0d959ceadeea5baf61ed5a33953710bc583ffc02a65af0bdc7441",
+      "url": "https://dev.hostfully.com/reference/findbypropertyuid_1.md"
+    },
+    {
+      "sha256": "58e922fffc85bcaefe48a861ec813beecb2ed99534afbc9c6f4055a9e3ec2a07",
+      "url": "https://dev.hostfully.com/reference/findbypropertyuid_2.md"
+    },
+    {
+      "sha256": "f0ef0471f31626369a09a885c69e9707d2cabe89debc6bdce63a9c6690dd1553",
+      "url": "https://dev.hostfully.com/reference/findbypropertyuid_3.md"
+    },
+    {
+      "sha256": "b5822a90066f459ab6e0afb45f0d12a9724c1196afc48658b60c7d918517fa22",
+      "url": "https://dev.hostfully.com/reference/findbypropertyuid_4.md"
+    },
+    {
+      "sha256": "938f8bf020741a877688dc49b1c5a08519b16f28d5046f4bacb5004f88bc7751",
+      "url": "https://dev.hostfully.com/reference/findbyuid.md"
+    },
+    {
+      "sha256": "4b362069581b8c5623ea3d10a64ce240f6348c68fcf5fb82d69db66623d85ec8",
+      "url": "https://dev.hostfully.com/reference/findbyuid_1.md"
+    },
+    {
+      "sha256": "6b99bd90be99b783f64c09df5a7beff560b3a44ee6457af02be691442b262edd",
+      "url": "https://dev.hostfully.com/reference/findbyuid_2.md"
+    },
+    {
+      "sha256": "ba5f142ec72ffafa635c56164d3ce3be04a39a65b7d71754d7c4465e3408c74a",
+      "url": "https://dev.hostfully.com/reference/findbyuid_3.md"
+    },
+    {
+      "sha256": "14fcee486da9a9ebcc11952d8035a8aade84a269991e34cf78a6e96cfc0b80ac",
+      "url": "https://dev.hostfully.com/reference/findbyuid_4.md"
+    },
+    {
+      "sha256": "36f59e0f511abbc53b08d74da00aedc0b1b190306259b3bce6bb7ea6e74d480f",
+      "url": "https://dev.hostfully.com/reference/findbywebhookuid.md"
+    },
+    {
+      "sha256": "5a097d42b3eb11314bbf41637249b9524e7f0926ea8b80292a3eced3e75fecef",
+      "url": "https://dev.hostfully.com/reference/findgroupbookingleads.md"
+    },
+    {
+      "sha256": "38168d2d414447d67f6d5c1bc9869626b76d09b109ed855c9b0336eb9ff08312",
+      "url": "https://dev.hostfully.com/reference/findhotelsbyagencyuid.md"
+    },
+    {
+      "sha256": "bd19b0e09dc5d885374bba83216120b4fbe931a25fc0473ee5aba11a102bd9f4",
+      "url": "https://dev.hostfully.com/reference/findlead.md"
+    },
+    {
+      "sha256": "79ebfcd58a9ff2b4b3edcc85ca8fbbd374f055cf7a9f799ccd60f5bd444b3c80",
+      "url": "https://dev.hostfully.com/reference/findleads.md"
+    },
+    {
+      "sha256": "e6f749dcf4dee952e153ca16440027f82c82a4324d9cdeac0407591f5ad74e16",
+      "url": "https://dev.hostfully.com/reference/findmessagesbyuid.md"
+    },
+    {
+      "sha256": "1368512b2dc23c1aebb98cd9603fa9f581f3d828932b74cb65f71e5539c7b144",
+      "url": "https://dev.hostfully.com/reference/findthreadbyuid.md"
+    },
+    {
+      "sha256": "ebd657419bf03017975b8e55da64792c4d7a7f0919e176309d07679ef7483a9c",
+      "url": "https://dev.hostfully.com/reference/findthreads.md"
+    },
+    {
+      "sha256": "ddd614f321fa6f87ad47918a378d7f8541c310785bb1ad546758f0fcf478f072",
+      "url": "https://dev.hostfully.com/reference/findunitbyuid.md"
+    },
+    {
+      "sha256": "8368e874c3c4f745397fe7957144e3e0922e4bbbd95ed8b3be9dc085c9ade864",
+      "url": "https://dev.hostfully.com/reference/findunitsbyunittype.md"
+    },
+    {
+      "sha256": "349f2dce7b57eb155dcd2adf66e0f3fdd177070620ce117f361a3fafdc4b862a",
+      "url": "https://dev.hostfully.com/reference/findupdatetaskstatusbyuid.md"
+    },
+    {
+      "sha256": "284fd29968c60469d6ec09dbc802c052e74fa3a2bba5d3575fd4a9274ee13bf9",
+      "url": "https://dev.hostfully.com/reference/getagencies.md"
+    },
+    {
+      "sha256": "7a8d4b92ecd86c309c7157eab4cdb9c98d315ae7f945aad1974d913614c92d94",
+      "url": "https://dev.hostfully.com/reference/getagency.md"
+    },
+    {
+      "sha256": "79d65fd3bd2c59b1c2455dd97f8cbc7fc9604e8949613253cd67e3805fadc535",
+      "url": "https://dev.hostfully.com/reference/getagencydbssettings.md"
+    },
+    {
+      "sha256": "701dce88f121a0ce7f23c303e13dd1fb3acada7444b0e3c3aaf45f89f81d69e7",
+      "url": "https://dev.hostfully.com/reference/getall.md"
+    },
+    {
+      "sha256": "dd3bd2bdc62a7e40c21f357be01b0dce765987306ef43b25651ac7a0923db6e9",
+      "url": "https://dev.hostfully.com/reference/getall_1.md"
+    },
+    {
+      "sha256": "0fddcd96d6468e6119d36fb42cf55309d0e8cdf84d0adccfe0817da3c47a0174",
+      "url": "https://dev.hostfully.com/reference/getall_10.md"
+    },
+    {
+      "sha256": "d6ec0798eeab6db698387bb116cdbbac6eba9ced3fc1163264f4a8a6fc31b144",
+      "url": "https://dev.hostfully.com/reference/getall_11.md"
+    },
+    {
+      "sha256": "14071ba713202b9999a1f021fd255188814dbabc2d30b1d813cae825fc9b6dee",
+      "url": "https://dev.hostfully.com/reference/getall_12.md"
+    },
+    {
+      "sha256": "5eff736671436724f43898c2375669d9273da372a83a7fd04efce35ee3fe64c4",
+      "url": "https://dev.hostfully.com/reference/getall_13.md"
+    },
+    {
+      "sha256": "9ee80b067a5c3a41c4171ace286343b67fd44bdf87e1e17b562974bcbe886a84",
+      "url": "https://dev.hostfully.com/reference/getall_14.md"
+    },
+    {
+      "sha256": "5b68cd9ffd13a5bf18efec82f968a8e13cb1a841df6887280c1b8b24cfb0a695",
+      "url": "https://dev.hostfully.com/reference/getall_15.md"
+    },
+    {
+      "sha256": "5b660e1812d8c308965df15d0e1380b6ca48b8668bc65407f0c770fc38fbf445",
+      "url": "https://dev.hostfully.com/reference/getall_16.md"
+    },
+    {
+      "sha256": "5608985acad1f73a58fe6b0ac38ca05583e791f1166eb7bf20c6993d1bfe6271",
+      "url": "https://dev.hostfully.com/reference/getall_17.md"
+    },
+    {
+      "sha256": "a4369c4521ac6436be4d283f58acced36697ff9133907da36cca56d418be7683",
+      "url": "https://dev.hostfully.com/reference/getall_18.md"
+    },
+    {
+      "sha256": "cb933cf8c9e0760d75033f7a07ba7a4e676e7c0bb0b66b63c10bf95da9d90f3b",
+      "url": "https://dev.hostfully.com/reference/getall_19.md"
+    },
+    {
+      "sha256": "89c9550d9d952a7920ba6e8d439797711378f97046a8388fb1dce73a7cdf086e",
+      "url": "https://dev.hostfully.com/reference/getall_2.md"
+    },
+    {
+      "sha256": "ad614e608c67ca2f2d884cee64d04ef244e7d189b3972277dcd41b538c20ab14",
+      "url": "https://dev.hostfully.com/reference/getall_3.md"
+    },
+    {
+      "sha256": "c5877081050cd7070183dbf9fbb88292ca95e6c2f2d821ee1f8014010b84f624",
+      "url": "https://dev.hostfully.com/reference/getall_4.md"
+    },
+    {
+      "sha256": "6fd7ded5b05010f3a060f88f8777a82ed1694f529d72aa475242017302520681",
+      "url": "https://dev.hostfully.com/reference/getall_5.md"
+    },
+    {
+      "sha256": "7d826af9d808d33bb9350069acd31f297fecd31f4c7cade84e41496167f1ab0f",
+      "url": "https://dev.hostfully.com/reference/getall_6.md"
+    },
+    {
+      "sha256": "c905f300a743b0f43251914b26ed200a25640f949e39ebfee2ee4f39dd724e9f",
+      "url": "https://dev.hostfully.com/reference/getall_7.md"
+    },
+    {
+      "sha256": "5faa604d0eb3d2a2d083011ad617e9be47f22bc7f519848a7026305bdb6a2690",
+      "url": "https://dev.hostfully.com/reference/getall_8.md"
+    },
+    {
+      "sha256": "4f59b3218b8428236cc44cf0bc5909bb4f429280ca7f0ee03e0d302c254974f8",
+      "url": "https://dev.hostfully.com/reference/getall_9.md"
+    },
+    {
+      "sha256": "772259c9e0bc85ec63a94180471a9145a064d8f4c8cbee20979da7b0f2d9eaac",
+      "url": "https://dev.hostfully.com/reference/getgroupbooking.md"
+    },
+    {
+      "sha256": "5b990e905bb00a119e554716a370f9bfc9641c38255555245415abd1e409431b",
+      "url": "https://dev.hostfully.com/reference/getone.md"
+    },
+    {
+      "sha256": "6c93bb99982121e23348bbca13de2cd1dedbeb7dd28fe7d06482096ee0ef5e54",
+      "url": "https://dev.hostfully.com/reference/getone_1.md"
+    },
+    {
+      "sha256": "79dcbceffa08513fb2f6227db79937ec4bccd2133777e51a2e226ce42aa661dc",
+      "url": "https://dev.hostfully.com/reference/getone_10.md"
+    },
+    {
+      "sha256": "7aa7f81bca93a38dac7d3799fe01d28c08199131805c6777789023f5b26523b5",
+      "url": "https://dev.hostfully.com/reference/getone_11.md"
+    },
+    {
+      "sha256": "fc3582338bb1697b4b8267d5fc9d6d00060bffdb9d731afa193000540ff0cbdd",
+      "url": "https://dev.hostfully.com/reference/getone_2.md"
+    },
+    {
+      "sha256": "3dc0446aa50eebcbfad4019b1f063e4dfa6ed446fc726de6dd539e3922059922",
+      "url": "https://dev.hostfully.com/reference/getone_3.md"
+    },
+    {
+      "sha256": "ecf52e1e88065f16035be6f8dc72f69a6e71e04afc4ac217ae6d49b3f71476fe",
+      "url": "https://dev.hostfully.com/reference/getone_4.md"
+    },
+    {
+      "sha256": "ebc4765f29766353668a00159cf38da5c56f45af53f618d3cc98d366bc026d17",
+      "url": "https://dev.hostfully.com/reference/getone_5.md"
+    },
+    {
+      "sha256": "af2ea56746553e960b71599150849e5ee351e0ceb1c27302229e2b28f3f2661b",
+      "url": "https://dev.hostfully.com/reference/getone_6.md"
+    },
+    {
+      "sha256": "6f5d848bf68a71c9b1ee88839dfeb23c80cd68168ce57acbc37f21c2f65e159f",
+      "url": "https://dev.hostfully.com/reference/getone_7.md"
+    },
+    {
+      "sha256": "9f62508afd0851750300646a28389b6507ccc6fda6d4846a8e522018dbf639ab",
+      "url": "https://dev.hostfully.com/reference/getone_8.md"
+    },
+    {
+      "sha256": "740c49bc7c08b560d4a13bdf0d9e4608a6b2a67299fde9f6b218d5ac869b8497",
+      "url": "https://dev.hostfully.com/reference/getone_9.md"
+    },
+    {
+      "sha256": "a87a7f4bffa93f255530bb51c95738e449ba7c436d393637c15c99abf8d91d0b",
+      "url": "https://dev.hostfully.com/reference/getorderadjustments.md"
+    },
+    {
+      "sha256": "0f298937a745a2e34374a5f8eca04e52665cadc52ba8ff86fb8e1fa3d3e9e361",
+      "url": "https://dev.hostfully.com/reference/getpropertydbssettings.md"
+    },
+    {
+      "sha256": "c2bce65b136c8b17b1ac68e812eab2e03c7f662c00d96236ef2c5d9e14b4b734",
+      "url": "https://dev.hostfully.com/reference/getstatistics.md"
+    },
+    {
+      "sha256": "c3ba5b1fae87cb834787cd675a8de68ff36745b243b5f44f06e5381134a2e7f0",
+      "url": "https://dev.hostfully.com/reference/ignore.md"
+    },
+    {
+      "sha256": "abdf5e3d79e0ec355e201d710ca9808e075612b006ead2423029616ccdebb0d1",
+      "url": "https://dev.hostfully.com/reference/markasbooked.md"
+    },
+    {
+      "sha256": "9ddfb821c887ee9d8bfa319470dbbba8b58d87ba9638dd68bc673cbe4f05baf5",
+      "url": "https://dev.hostfully.com/reference/markasdone.md"
+    },
+    {
+      "sha256": "c019245f31b1c2a43c80511400d0bf2e714f7134548751c34cbba75f91fb6d39",
+      "url": "https://dev.hostfully.com/reference/markprearrivalformcompleted.md"
+    },
+    {
+      "sha256": "942306fd4804a2e17f96eef6590ec10e69890d54a1aa04c6d1a495acad8d04f4",
+      "url": "https://dev.hostfully.com/reference/patch.md"
+    },
+    {
+      "sha256": "b899298aac3762e8f237750070995f372ae2f4aebb02b6b8b03d120c1126a272",
+      "url": "https://dev.hostfully.com/reference/patch_1.md"
+    },
+    {
+      "sha256": "be50caba25f40dcfa07975d5727ce7fe3480f9322526c3013c8ed3520c52b220",
+      "url": "https://dev.hostfully.com/reference/patch_2.md"
+    },
+    {
+      "sha256": "282ee515dae8fd0ec46fad5370c9a943e491d0e8b7491c3e05adf4aa0433b5b4",
+      "url": "https://dev.hostfully.com/reference/patch_3.md"
+    },
+    {
+      "sha256": "8c183c0f0f7fa7a5924f500a98731faaf28907f7b32c18a6f9e1cbb618c7ebdf",
+      "url": "https://dev.hostfully.com/reference/patchlead.md"
+    },
+    {
+      "sha256": "6ec327d4ce154e97d50fa56804a36185d8b902def171bb2db8567f30ad5711d3",
+      "url": "https://dev.hostfully.com/reference/patchpropertyrule.md"
+    },
+    {
+      "sha256": "36def05e60b7482ebfa5058d83ad8d39f9b77da3e48ff9b160a070e266ad066e",
+      "url": "https://dev.hostfully.com/reference/post.md"
+    },
+    {
+      "sha256": "2639e387f42f633f9024653ff85504e34693ea6ec8367ea26f23af69d39b9ca8",
+      "url": "https://dev.hostfully.com/reference/post_1.md"
+    },
+    {
+      "sha256": "80548242e8c617fa1c286db4228572c3bca0c1600cec022b14aae4d5b6f1dab1",
+      "url": "https://dev.hostfully.com/reference/post_10.md"
+    },
+    {
+      "sha256": "61f5021f54bf55bbff51f82802656fbb1ac001cbc116313f2f444bfe2581041d",
+      "url": "https://dev.hostfully.com/reference/post_11.md"
+    },
+    {
+      "sha256": "e76e6f280c87293f4eafc6c99aec1300877347a485bb2b1dbdf85278d713fa27",
+      "url": "https://dev.hostfully.com/reference/post_12.md"
+    },
+    {
+      "sha256": "74276fc21b5488dea4d5378f3a58c5ac52522fabc8f8b13854a0ca92cde75912",
+      "url": "https://dev.hostfully.com/reference/post_13.md"
+    },
+    {
+      "sha256": "7226e4141c978822c6644eb19deb5af23b0a0ecbc7d831f4e6e28f47be475441",
+      "url": "https://dev.hostfully.com/reference/post_14.md"
+    },
+    {
+      "sha256": "78a16330c37221dfc2e90c7d926fda8dd4e12cdb314cc1282194fdede06ced0a",
+      "url": "https://dev.hostfully.com/reference/post_15.md"
+    },
+    {
+      "sha256": "949bcc447a498cef2d0b0a0bf4ed0db27808bd3b37b072e3152195643ae59a44",
+      "url": "https://dev.hostfully.com/reference/post_16.md"
+    },
+    {
+      "sha256": "8e4c6bb457aa4ddcc425f30ebb0ca65ed5d6a4bdfbaa996eb16e9fad0571e138",
+      "url": "https://dev.hostfully.com/reference/post_2.md"
+    },
+    {
+      "sha256": "c3f06525000af85d370d9fd15f42c03b2ca160cf1d33c3ac88daf8a3e866077a",
+      "url": "https://dev.hostfully.com/reference/post_3.md"
+    },
+    {
+      "sha256": "ccd498f36e9baddb206d011f3036787a8a98e551ebf5fcb3811ec767cdb649c9",
+      "url": "https://dev.hostfully.com/reference/post_4.md"
+    },
+    {
+      "sha256": "0911e07bf59c55313919a307e104ebb02ac5152d91ea91a9f7b6260b789a7df9",
+      "url": "https://dev.hostfully.com/reference/post_5.md"
+    },
+    {
+      "sha256": "2c33016995b4fb377fc4e660c29db3d30279f7699f8a73fd7bee7d3ff1aca7da",
+      "url": "https://dev.hostfully.com/reference/post_6.md"
+    },
+    {
+      "sha256": "574f53f82d28d821cd936969cb39a0cd787ab1524df39d462fdd7dc16a25e921",
+      "url": "https://dev.hostfully.com/reference/post_7.md"
+    },
+    {
+      "sha256": "9ee03679b8f7beba0269b890f2e218d84b9c4432156ec341051906d826b62a87",
+      "url": "https://dev.hostfully.com/reference/post_8.md"
+    },
+    {
+      "sha256": "90295afabddd7fee189a415fe7ac04b8c14baa0aefe29130be82c7229b41aa39",
+      "url": "https://dev.hostfully.com/reference/post_9.md"
+    },
+    {
+      "sha256": "ec0481daf9b985fc39454ed70685f87fd950ce69003e42ef286ab7c1d2bdafee",
+      "url": "https://dev.hostfully.com/reference/put.md"
+    },
+    {
+      "sha256": "83749564fc7afae25174fb658557d703ee75c03937b694a91de39349c5b69f58",
+      "url": "https://dev.hostfully.com/reference/put_1.md"
+    },
+    {
+      "sha256": "fbb952f5ea485a85b80295cb775b6dc0cb62c7a1f18ad9fcf9d2caed50548665",
+      "url": "https://dev.hostfully.com/reference/put_10.md"
+    },
+    {
+      "sha256": "f40cdd23a3e4f8f1dbb87c4c6ef601f994d5d99c5f7af152aed2ce933561b88e",
+      "url": "https://dev.hostfully.com/reference/put_11.md"
+    },
+    {
+      "sha256": "d9e2f6a5b157ad24a76306e8070dd3266e7c4959ffa02f01ff118c631b448595",
+      "url": "https://dev.hostfully.com/reference/put_2.md"
+    },
+    {
+      "sha256": "3f8e5fade3bfcbbc5402724b6e08b24829f97480e3f9cb71ccdd54adcc5b3172",
+      "url": "https://dev.hostfully.com/reference/put_3.md"
+    },
+    {
+      "sha256": "310f9a988341c70cd9f212928044eb4d0672342434428f6cb593ed9174924330",
+      "url": "https://dev.hostfully.com/reference/put_4.md"
+    },
+    {
+      "sha256": "8e356784267017fe39c8408b85ab6d4846ae09450057913eabcd109cc4c5b633",
+      "url": "https://dev.hostfully.com/reference/put_5.md"
+    },
+    {
+      "sha256": "c1ca838c2d4ca291c49998edf8a3fe7e481dccd3cd8fedf4eded16ec070d3f81",
+      "url": "https://dev.hostfully.com/reference/put_6.md"
+    },
+    {
+      "sha256": "36d1fed4452e5aa43867c31be8be5e4304feb36e3c671c1e4e14c8203f8602fd",
+      "url": "https://dev.hostfully.com/reference/put_7.md"
+    },
+    {
+      "sha256": "03a5b67c4a457e6b45a2154fe0d66abe08e4efb2a7c0072ae013ed79f10af41a",
+      "url": "https://dev.hostfully.com/reference/put_8.md"
+    },
+    {
+      "sha256": "7922d984d16749dd88a1fab48e7eeff17a0c62749d8f00117056637954e47b7e",
+      "url": "https://dev.hostfully.com/reference/put_9.md"
+    },
+    {
+      "sha256": "350a281728129a4000109a2cacec72af3161fa302d68a6760cd07ba896893b48",
+      "url": "https://dev.hostfully.com/reference/putleadonhold.md"
+    },
+    {
+      "sha256": "e506dd2955617ff81af633a8228db6a06ebd058775b90548685bf202efa20105",
+      "url": "https://dev.hostfully.com/reference/rebook.md"
+    },
+    {
+      "sha256": "ffac85e8700a9ef065d85d7b17aaee162192e3b2ecb9004d1d82d180b865c1f2",
+      "url": "https://dev.hostfully.com/reference/remove-tag-for-object.md"
+    },
+    {
+      "sha256": "676ce64a8a528ceec310ab4f78f1b9e6254d383d26463f56d525d7e914ad6f44",
+      "url": "https://dev.hostfully.com/reference/removelead.md"
+    },
+    {
+      "sha256": "ff92df698f8028b638d7c22d81460ffbbf2f9ec040e1eaebddb427e5db802194",
+      "url": "https://dev.hostfully.com/reference/reopen.md"
+    },
+    {
+      "sha256": "7910d56d047346f8e46a845d6e92a0be060a7262bb6d3f01a74e3d22755ffed3",
+      "url": "https://dev.hostfully.com/reference/resendmessage.md"
+    },
+    {
+      "sha256": "b74abe1337d29bab5a409e09b6707594c24087d2c50bbf3c4ca525d23ad65bf7",
+      "url": "https://dev.hostfully.com/reference/set-tags-for-object.md"
+    },
+    {
+      "sha256": "04c626c55d98568869e94c31baa1ca36e6b36d98156e2ee429647ecc40539f6c",
+      "url": "https://dev.hostfully.com/reference/tags-by-object.md"
+    },
+    {
+      "sha256": "48f8eb107d63db066e2daba4b8c05b051bed0d526d6e5e724345d78eda487e38",
+      "url": "https://dev.hostfully.com/reference/update.md"
+    },
+    {
+      "sha256": "1ebc95a50b4986a5de8d7da43bff60131fe267d94b2b010e9e2c6bad6d883a10",
+      "url": "https://dev.hostfully.com/reference/updateapiversion.md"
+    },
+    {
+      "sha256": "78d53b74da488091d44f04daa6a347d678890a54e08171de48c3090ee54b2c11",
+      "url": "https://dev.hostfully.com/reference/updatefee.md"
+    },
+    {
+      "sha256": "5ec51dd04f574c2e950f9f3e8ad2ce1ef1d16cee022ac84cfeed71350c4a9aa5",
+      "url": "https://dev.hostfully.com/reference/updateowneradjustment.md"
+    },
+    {
+      "sha256": "3843f8c1f2d8bb6359eb1e35d5db996e77ad0e5112aa80556d45708ae3db9af3",
+      "url": "https://dev.hostfully.com/reference/updatepropertyinfull.md"
+    },
+    {
+      "sha256": "78d1d68943ef505709bf6e2e6e69b38ad29e2116cbd0227cf1c469a09f1b9278",
+      "url": "https://dev.hostfully.com/reference/updatepropertypartially.md"
+    },
+    {
+      "sha256": "6dfeff50f4364daefd69ef16b6b7cd8b942f359720646241ae8f74140466d579",
+      "url": "https://dev.hostfully.com/reference/updatepropertypartially_1.md"
+    },
+    {
+      "sha256": "51e84bb33e0abca5b46ccb50059bf8b4bfbb90b46b74f070c869377198e1bcb8",
+      "url": "https://dev.hostfully.com/reference/updatepropertyrule.md"
+    },
+    {
+      "sha256": "40226abdcbe25a9996a91195bbfe88e55185fd50a3c72922bd71cad53f13c3cc",
+      "url": "https://dev.hostfully.com/reference/updateratemultipliers.md"
+    },
+    {
+      "sha256": "855c9cf624d688d97a337bbc77f8b225487575ca7bad7592807b86d70b3115c9",
+      "url": "https://dev.hostfully.com/reference/updaterentalagreementurl.md"
+    }
+  ],
+  "version": "v3.3"
+}
