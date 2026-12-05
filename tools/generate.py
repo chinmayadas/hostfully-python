@@ -191,8 +191,8 @@ def indent_doc(text: str, spaces: int) -> str:
 
 # --- models -------------------------------------------------------------------
 
-def request_schemas(spec: Dict[str, Any]) -> Set[str]:
-    """Names of schemas reachable from any request body (their `required` lists are honoured)."""
+def _reachable(spec: Dict[str, Any], part: str) -> Set[str]:
+    """Names of schemas reachable from the `part` ('requestBody' or 'responses') of any operation."""
     schemas = spec["components"]["schemas"]
     seen: Set[str] = set()
 
@@ -211,14 +211,28 @@ def request_schemas(spec: Dict[str, Any]) -> Set[str]:
 
     for ops in spec["paths"].values():
         for method, op in ops.items():
-            if method in HTTP_METHODS and "requestBody" in op:
-                visit(op["requestBody"])
+            if method in HTTP_METHODS and part in op:
+                visit(op[part])
     return seen
+
+
+def request_schemas(spec: Dict[str, Any]) -> Set[str]:
+    """Schemas used in request bodies."""
+    return _reachable(spec, "requestBody")
+
+
+def strict_schemas(spec: Dict[str, Any]) -> Set[str]:
+    """
+    Schemas whose `required` lists are enforced: those used only in requests.
+    Schemas that also appear in responses are lenient, so that a response that
+    omits a documented field never fails to parse.
+    """
+    return request_schemas(spec) - _reachable(spec, "responses")
 
 
 def render_models(spec: Dict[str, Any], version: str) -> str:
     schemas = spec["components"]["schemas"]
-    honour_required = request_schemas(spec)
+    honour_required = strict_schemas(spec)
     out = [
         HEADER.format(version=version),
         f'"""Hostfully API v{version} models."""\n',

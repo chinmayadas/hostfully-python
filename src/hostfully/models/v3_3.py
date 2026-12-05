@@ -804,7 +804,7 @@ class LeadGuestInformationForCreationApiV3Dto(HostfullyBaseModel):
     city: Optional[str] = Field(None, description="Replaced with 'HIDDEN' if api caller has no access to see lead's personal and confidential information")
     country_code: Optional[Union[Literal['AF', 'AL', 'DZ', 'AS', 'AD', 'AO', 'AI', 'AG', 'AN', 'AR', 'AM', 'AW', 'AU', 'AT', 'AZ', 'BS', 'BH', 'BD', 'BB', 'BY', 'BE', 'BZ', 'BJ', 'BM', 'BT', 'BO', 'BA', 'BW', 'BR', 'BN', 'BG', 'BF', 'BI', 'BQ', 'KH', 'CM', 'CA', 'CV', 'KY', 'CF', 'TD', 'CL', 'CN', 'CX', 'CC', 'CO', 'KM', 'YT', 'CG', 'CD', 'CK', 'CR', 'CI', 'HR', 'CU', 'CW', 'CY', 'CZ', 'DK', 'DJ', 'DM', 'DO', 'EC', 'EG', 'SV', 'GQ', 'ER', 'EE', 'ET', 'FJ', 'FI', 'FK', 'FO', 'FR', 'GF', 'GA', 'GM', 'GE', 'DE', 'GH', 'GI', 'GR', 'GL', 'GD', 'GU', 'GT', 'GN', 'GW', 'GY', 'GP', 'HT', 'VA', 'HN', 'HK', 'HL', 'HU', 'IS', 'IN', 'ID', 'IR', 'IQ', 'IE', 'IL', 'IT', 'JM', 'JP', 'JO', 'KZ', 'KE', 'KI', 'KP', 'KR', 'KW', 'KG', 'LA', 'LV', 'LB', 'LC', 'LS', 'LR', 'LY', 'LI', 'LT', 'LU', 'MO', 'MQ', 'MK', 'MG', 'MW', 'MY', 'MV', 'ML', 'MT', 'MH', 'MR', 'MU', 'MX', 'FM', 'MD', 'MC', 'MN', 'MS', 'MA', 'MZ', 'MM', 'ME', 'NA', 'NR', 'NP', 'NL', 'NC', 'NZ', 'NI', 'NE', 'NG', 'NU', 'NF', 'NO', 'OM', 'PK', 'PW', 'PA', 'PG', 'PS', 'PY', 'PE', 'PF', 'PH', 'PL', 'PN', 'PT', 'PR', 'QA', 'RO', 'RU', 'RW', 'KN', 'WS', 'RE', 'PM', 'SH', 'ST', 'SM', 'SA', 'SN', 'RS', 'SC', 'SL', 'SG', 'SX', 'SK', 'SI', 'SB', 'SO', 'ZA', 'ES', 'LK', 'SR', 'SJ', 'SZ', 'SE', 'CH', 'SY', 'TC', 'TW', 'TJ', 'TZ', 'TH', 'TG', 'TO', 'TT', 'TN', 'TR', 'TM', 'TV', 'UG', 'UA', 'AE', 'GB', 'JE', 'IM', 'US', 'UY', 'UZ', 'VC', 'VU', 'VE', 'VN', 'VG', 'VI', 'WF', 'EH', 'YE', 'YU', 'ZM', 'ZW'], str]] = Field(None, alias='countryCode', description="Replaced with null if api caller has no access to see lead's personal and confidential information")
     departure_local_date_time: Optional[str] = Field(None, alias='departureLocalDateTime')
-    email: str = Field(..., description="Replaced with 'HIDDEN' if api caller has no access to see lead's personal and confidential information")
+    email: Optional[str] = Field(None, description="Replaced with 'HIDDEN' if api caller has no access to see lead's personal and confidential information")
     first_name: Optional[str] = Field(None, alias='firstName', description="Replaced with 'HIDDEN' if api caller has no access to see lead's personal and confidential information")
     flight_number: Optional[str] = Field(None, alias='flightNumber')
     infant_count: Optional[int] = Field(None, alias='infantCount', description='In case it is not supplied, the default value of 0 will be assumed')
@@ -1218,7 +1218,7 @@ class PriceApi3Dto(HostfullyBaseModel):
 class PriceOverridesApi3Dto(HostfullyBaseModel):
     """PriceOverridesApi3Dto"""
 
-    net_price: float = Field(..., alias='netPrice')
+    net_price: Optional[float] = Field(None, alias='netPrice')
     taxation_rate: Optional[float] = Field(None, alias='taxationRate')
 
 class PricingPeriodApi3Dto(HostfullyBaseModel):
@@ -1552,7 +1552,7 @@ class PropertyAvailabilitySettingApi3Dto(HostfullyBaseModel):
     airbnb_booking_strategy: Optional[Union[Literal['BOOKING_INQUIRY', 'BOOKING_REQUEST', 'INSTANT_BOOKING'], str]] = Field(None, alias='airbnbBookingStrategy')
     allow_booking_request_when_out_of_lead_time: Optional[bool] = Field(None, alias='allowBookingRequestWhenOutOfLeadTime')
     allow_booking_requests_above_maximum_stay: Optional[bool] = Field(None, alias='allowBookingRequestsAboveMaximumStay')
-    base_guests: int = Field(..., alias='baseGuests')
+    base_guests: Optional[int] = Field(None, alias='baseGuests')
     booking_dot_com_booking_strategy: Optional[Union[Literal['BOOKING_INQUIRY', 'BOOKING_REQUEST', 'INSTANT_BOOKING'], str]] = Field(None, alias='bookingDotComBookingStrategy')
     booking_lead_time: Optional[int] = Field(None, alias='bookingLeadTime')
     booking_window: Optional[int] = Field(None, alias='bookingWindow')
@@ -1563,7 +1563,7 @@ class PropertyAvailabilitySettingApi3Dto(HostfullyBaseModel):
     day_of_week_minimum_stay: Optional[Dict[str, int]] = Field(None, alias='dayOfWeekMinimumStay')
     days_of_the_week_to_check_in_on: Optional[List[Union[Literal['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'], str]]] = Field(None, alias='daysOfTheWeekToCheckInOn')
     hostfully_booking_strategy: Optional[Union[Literal['BOOKING_INQUIRY', 'BOOKING_REQUEST', 'INSTANT_BOOKING'], str]] = Field(None, alias='hostfullyBookingStrategy')
-    max_guests: int = Field(..., alias='maxGuests')
+    max_guests: Optional[int] = Field(None, alias='maxGuests')
     maximum_stay: Optional[int] = Field(None, alias='maximumStay')
     minimum_stay: Optional[int] = Field(None, alias='minimumStay')
     minimum_weekend_stay: Optional[int] = Field(None, alias='minimumWeekendStay')
@@ -1711,10 +1711,10 @@ class PropertyOwnershipOwnerApi3Dto(HostfullyBaseModel):
 class PropertyPricingRuleApi3Dto(HostfullyBaseModel):
     """PropertyPricingRuleApi3Dto"""
 
-    price_change: float = Field(..., alias='priceChange')
-    price_change_type: Union[Literal['PERCENT'], str] = Field(..., alias='priceChangeType')
-    rule_type: Union[Literal['LAST_MINUTE_DISCOUNT', 'EARLY_BIRD_DISCOUNT'], str] = Field(..., alias='ruleType')
-    threshold: int
+    price_change: Optional[float] = Field(None, alias='priceChange')
+    price_change_type: Optional[Union[Literal['PERCENT'], str]] = Field(None, alias='priceChangeType')
+    rule_type: Optional[Union[Literal['LAST_MINUTE_DISCOUNT', 'EARLY_BIRD_DISCOUNT'], str]] = Field(None, alias='ruleType')
+    threshold: Optional[int] = None
     uid: Optional[str] = None
 
 class PropertyPricingRulesApi3_3ResponseWrapper(HostfullyBaseModel):
@@ -1742,7 +1742,7 @@ class PropertyPricingSettingApi3Dto(HostfullyBaseModel):
     cleaning_fee: Optional[float] = Field(None, alias='cleaningFee')
     cleaning_fee_tax_rate: Optional[float] = Field(None, alias='cleaningFeeTaxRate')
     currency: Optional[Union[Literal['USD', 'EUR', 'GBP', 'CAD', 'JPY', 'INR', 'MYR', 'AUD', 'KES', 'MXN', 'HKD', 'NZD', 'CHF', 'BRL', 'CLP', 'COP', 'PEN', 'ARS', 'UYU', 'VEF', 'CNY', 'THB', 'KRW', 'IDR', 'SGD', 'TWD', 'AED', 'ZAR', 'CZK', 'DKK', 'DOP', 'SEK', 'BGN', 'ILS', 'NOK', 'RON', 'RUB', 'PHP', 'VND', 'HUF', 'IKR', 'PLN', 'PYG', 'TRY', 'GTQ', 'VUV', 'JOD', 'SAR', 'EGP', 'TTD', 'MAD', 'CVE', 'BBD', 'AWG', 'BHD', 'NONE'], str]] = None
-    daily_rate: float = Field(..., alias='dailyRate')
+    daily_rate: Optional[float] = Field(None, alias='dailyRate')
     days_over_which_tax_rate_charge_should_be_ignored: Optional[int] = Field(None, alias='daysOverWhichTaxRateChargeShouldBeIgnored')
     extra_guest_fee: Optional[float] = Field(None, alias='extraGuestFee')
     full_payment_timing: Optional[int] = Field(None, alias='fullPaymentTiming')
@@ -1968,13 +1968,13 @@ class QuoteRentOverridesApi3Dto(HostfullyBaseModel):
 class RateMultiplierApi3Dto(HostfullyBaseModel):
     """Allowed values for keys are: HOSTFULLY, AIRBNB, BOOKINGDOTCOM, HVMI, VRBO, GOOGLE, GETAWAY_GO_GO, GOLIGHTLY, HOMADS, NEXTPAX, RED_AWNING, RENTALS_UNITED, TRIP_ADVISOR, VACAY_MY_WAY, WHIMSTAY"""
 
-    value: float = Field(..., description='Rate multiplier that should be applied to reservations. Value of 0.10 means rate multiplier of 10%.')
+    value: Optional[float] = Field(None, description='Rate multiplier that should be applied to reservations. Value of 0.10 means rate multiplier of 10%.')
 
 class RateMultipliersApi3Dto(HostfullyBaseModel):
     """RateMultipliersApi3Dto"""
 
-    agency_uid: str = Field(..., alias='agencyUid')
-    rate_multipliers: Dict[str, RateMultiplierApi3Dto] = Field(..., alias='rateMultipliers', description='Allowed values for keys are: HOSTFULLY, AIRBNB, BOOKINGDOTCOM, HVMI, VRBO, GOOGLE, GETAWAY_GO_GO, GOLIGHTLY, HOMADS, NEXTPAX, RED_AWNING, RENTALS_UNITED, TRIP_ADVISOR, VACAY_MY_WAY, WHIMSTAY')
+    agency_uid: Optional[str] = Field(None, alias='agencyUid')
+    rate_multipliers: Optional[Dict[str, RateMultiplierApi3Dto]] = Field(None, alias='rateMultipliers', description='Allowed values for keys are: HOSTFULLY, AIRBNB, BOOKINGDOTCOM, HVMI, VRBO, GOOGLE, GETAWAY_GO_GO, GOLIGHTLY, HOMADS, NEXTPAX, RED_AWNING, RENTALS_UNITED, TRIP_ADVISOR, VACAY_MY_WAY, WHIMSTAY')
 
 class RateMultipliersApiResponseWrapper(HostfullyBaseModel):
     """RateMultipliersApiResponseWrapper"""
