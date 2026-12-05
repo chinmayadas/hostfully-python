@@ -298,7 +298,7 @@ that the spec doesn't document are printed as "not in spec".
 
 ## Contributing
 
-Issues and pull requests are welcome. Please run `pytest` and `python tools/generate.py --check` before opening a pull request.
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the development setup and checks, and please follow the [code of conduct](CODE_OF_CONDUCT.md). Report security problems privately as described in [SECURITY.md](SECURITY.md).
 
 ## License
 
