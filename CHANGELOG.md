@@ -50,6 +50,10 @@ A rewrite of the SDK around Hostfully's published OpenAPI definitions.
 - Response fields and enum values the API adds later are kept instead of
   causing validation errors.
 
+### Removed
+
+- Support for Python 3.8 and 3.9, which have reached end of life. Python 3.10+ is required.
+
 ### Deprecated
 
 - Hostfully API **v3.0**. It still works but warns; support will be removed

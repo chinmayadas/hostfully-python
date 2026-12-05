@@ -20,7 +20,7 @@ The models and endpoints are generated from Hostfully's published OpenAPI defini
 
 ## Installation
 
-Requires **Python 3.9+**.
+Requires **Python 3.10+**.
 
 ```bash
 pip install hostfully-python
