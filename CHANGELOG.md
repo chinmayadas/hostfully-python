@@ -25,7 +25,8 @@ A rewrite of the SDK around Hostfully's published OpenAPI definitions.
 - `list_all()` / `alist_all()` on every cursor-paginated endpoint.
 - `extra_query=` on every method, for query parameters not in the spec.
 - Errors expose Hostfully's `apiErrorMessage`, the error `error_uid` and
-  `status_code`.
+  `status_code`. HTTP 403 raises `PermissionDeniedError`, a subclass of
+  `AuthenticationError`.
 - `Model.to_api()` serializes a model exactly as it is sent to the API.
 - Spec compliance tests for every operation of every version, and tests that
   run every example against a spec-based mock.

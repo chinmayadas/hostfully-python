@@ -20,6 +20,7 @@ from .exceptions import (
     AuthenticationError,
     HostfullyException,
     InvalidRequestError,
+    PermissionDeniedError,
     RateLimitError,
     ServerError,
 )
@@ -145,8 +146,10 @@ class BaseResource:
         url = str(response.request.url)
         message = f"HTTP {status}"
         kwargs = {"http_method": method, "url": url, "response": response}
-        if status in (401, 403):
+        if status == 401:
             raise AuthenticationError(message, **kwargs)
+        if status == 403:
+            raise PermissionDeniedError(message, **kwargs)
         if status == 429:
             raise RateLimitError(message, **kwargs)
         if status < 500:

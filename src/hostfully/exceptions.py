@@ -84,6 +84,18 @@ class AuthenticationError(HostfullyException):
         super().__init__(message, **kwargs)
 
 
+class PermissionDeniedError(AuthenticationError):
+    """
+    Raised for HTTP 403: the credentials are valid but may not access the resource.
+
+    Hostfully also answers 403 (rather than 404) for UIDs that do not exist,
+    since it cannot tell you whether a resource you cannot see exists.
+    Subclasses AuthenticationError, so ``except AuthenticationError`` still catches it.
+    """
+    def __init__(self, message: str = "Access to the requested resource is not allowed.", **kwargs):
+        super().__init__(message, **kwargs)
+
+
 class RateLimitError(HostfullyException):
     """
     Raised when the Hostfully API rate limit has been exceeded (HTTP 429).

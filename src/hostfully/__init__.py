@@ -28,6 +28,7 @@ from .config import Settings
 from .exceptions import (
     HostfullyException,
     AuthenticationError,
+    PermissionDeniedError,
     RateLimitError,
     InvalidRequestError,
     ServerError,
@@ -45,6 +46,7 @@ __all__ = [
     "Settings",
     "HostfullyException",
     "AuthenticationError",
+    "PermissionDeniedError",
     "RateLimitError",
     "InvalidRequestError",
     "ServerError",

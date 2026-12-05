@@ -16,6 +16,7 @@ from hostfully import (
     Client,
     HostfullyException,
     InvalidRequestError,
+    PermissionDeniedError,
     RateLimitError,
     ServerError,
     Settings,
@@ -119,7 +120,7 @@ def test_models_package_exports_the_latest_version():
 # --- errors ---------------------------------------------------------------------
 
 @pytest.mark.parametrize("status, exc", [
-    (400, InvalidRequestError), (401, AuthenticationError), (403, AuthenticationError),
+    (400, InvalidRequestError), (401, AuthenticationError), (403, PermissionDeniedError),
     (404, InvalidRequestError), (409, InvalidRequestError), (429, RateLimitError),
     (500, ServerError), (503, ServerError),
 ])
@@ -131,6 +132,14 @@ def test_http_errors_map_to_exceptions(httpx_mock: HTTPXMock, status, exc):
     assert info.value.message == "Nope"
     assert info.value.error_uid == "err-1"
     assert info.value.url == f"{BASE}/api/v3.3/leads/l1"
+
+
+def test_permission_denied_is_an_authentication_error(httpx_mock: HTTPXMock):
+    """Hostfully answers 403 for resources the caller can't see, including unknown UIDs."""
+    httpx_mock.add_response(status_code=403, json={"apiErrorMessage": "Cannot authorize access to specified resources"})
+    with pytest.raises(AuthenticationError) as info:
+        client().properties.get("00000000-0000-0000-0000-000000000000")
+    assert isinstance(info.value, PermissionDeniedError)
 
 
 def test_timeout_raises_api_timeout_error(httpx_mock: HTTPXMock):

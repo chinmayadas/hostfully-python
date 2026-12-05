@@ -170,7 +170,8 @@ All errors inherit from `HostfullyException` and carry Hostfully's error message
 | Exception | When |
 | --- | --- |
 | `InvalidRequestError` | 4xx (bad request, not found, ...) |
-| `AuthenticationError` | 401, 403 |
+| `AuthenticationError` | 401 (missing or invalid credentials) |
+| `PermissionDeniedError` | 403: no access to the resource. Hostfully also returns this for UIDs that don't exist. Subclass of `AuthenticationError`. |
 | `RateLimitError` | 429 |
 | `ServerError` | 5xx |
 | `APITimeoutError` | The request timed out |
