@@ -36,6 +36,7 @@ from .exceptions import (
     APIConfigurationError,
     APIVersionMismatchError,
     UnsupportedAPIVersionError,
+    UnexpectedResponseError,
 )
 from .versions import HostfullyDeprecationWarning
 
@@ -54,5 +55,6 @@ __all__ = [
     "APIConfigurationError",
     "APIVersionMismatchError",
     "UnsupportedAPIVersionError",
+    "UnexpectedResponseError",
     "HostfullyDeprecationWarning",
 ]

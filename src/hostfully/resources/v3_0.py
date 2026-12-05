@@ -135,7 +135,7 @@ _R144 = ResponseSpec('model', m.MigrationResponseDto)
 class AgenciesResource(BaseResource):
     """Agencies endpoints (``client.agencies``)."""
 
-    def get(self, uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.AgencyApi3ResponseDto:
+    def get(self, uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.AgencyApi3ResponseDto]:
         """
         Get an agency by UID
 
@@ -154,7 +154,7 @@ class AgenciesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aget(self, uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.AgencyApi3ResponseDto:
+    async def aget(self, uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.AgencyApi3ResponseDto]:
         """
         Async version of :meth:`get`.
 
@@ -216,7 +216,7 @@ class AgenciesResource(BaseResource):
 class AmenitiesResource(BaseResource):
     """Amenities endpoints (``client.amenities``)."""
 
-    def create(self, payload: Union[m.AmenityAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.AmenityApi3Dto:
+    def create(self, payload: Union[m.AmenityAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.AmenityApi3Dto]:
         """
         Create a new amenity
 
@@ -235,7 +235,7 @@ class AmenitiesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def acreate(self, payload: Union[m.AmenityAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.AmenityApi3Dto:
+    async def acreate(self, payload: Union[m.AmenityAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.AmenityApi3Dto]:
         """
         Async version of :meth:`create`.
 
@@ -296,7 +296,7 @@ class AmenitiesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def get(self, uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.AmenityApi3Dto:
+    def get(self, uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.AmenityApi3Dto]:
         """
         Get a specific amenity by UID
 
@@ -315,7 +315,7 @@ class AmenitiesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aget(self, uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.AmenityApi3Dto:
+    async def aget(self, uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.AmenityApi3Dto]:
         """
         Async version of :meth:`get`.
 
@@ -378,7 +378,7 @@ class AmenitiesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def update(self, uid: str, payload: Union[m.AmenityUpdatingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.AmenityApi3Dto:
+    def update(self, uid: str, payload: Union[m.AmenityUpdatingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.AmenityApi3Dto]:
         """
         Update an existing amenity
 
@@ -399,7 +399,7 @@ class AmenitiesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aupdate(self, uid: str, payload: Union[m.AmenityUpdatingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.AmenityApi3Dto:
+    async def aupdate(self, uid: str, payload: Union[m.AmenityUpdatingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.AmenityApi3Dto]:
         """
         Async version of :meth:`update`.
 
@@ -519,7 +519,7 @@ class AvailablePropertyRulesResource(BaseResource):
 class CustomAmenitiesResource(BaseResource):
     """Custom Amenities endpoints (``client.custom_amenities``)."""
 
-    def create(self, payload: Union[m.CustomAmenityAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.CustomAmenityApi3Dto:
+    def create(self, payload: Union[m.CustomAmenityAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.CustomAmenityApi3Dto]:
         """
         Create a new custom amenity
 
@@ -538,7 +538,7 @@ class CustomAmenitiesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def acreate(self, payload: Union[m.CustomAmenityAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.CustomAmenityApi3Dto:
+    async def acreate(self, payload: Union[m.CustomAmenityAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.CustomAmenityApi3Dto]:
         """
         Async version of :meth:`create`.
 
@@ -646,7 +646,7 @@ class CustomAmenitiesResource(BaseResource):
 class CustomDataResource(BaseResource):
     """Custom Data endpoints (``client.custom_data``)."""
 
-    def create(self, payload: Union[m.CustomDataAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.CustomDataApi3Dto:
+    def create(self, payload: Union[m.CustomDataAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.CustomDataApi3Dto]:
         """
         Create custom data.
 
@@ -665,7 +665,7 @@ class CustomDataResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def acreate(self, payload: Union[m.CustomDataAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.CustomDataApi3Dto:
+    async def acreate(self, payload: Union[m.CustomDataAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.CustomDataApi3Dto]:
         """
         Async version of :meth:`create`.
 
@@ -777,7 +777,7 @@ class CustomDataResource(BaseResource):
 class CustomDataFieldsResource(BaseResource):
     """Custom Data Fields endpoints (``client.custom_data_fields``)."""
 
-    def create(self, payload: Union[m.CustomDataFieldAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.CustomDataFieldApi3Dto:
+    def create(self, payload: Union[m.CustomDataFieldAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.CustomDataFieldApi3Dto]:
         """
         Create a custom data field
 
@@ -796,7 +796,7 @@ class CustomDataFieldsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def acreate(self, payload: Union[m.CustomDataFieldAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.CustomDataFieldApi3Dto:
+    async def acreate(self, payload: Union[m.CustomDataFieldAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.CustomDataFieldApi3Dto]:
         """
         Async version of :meth:`create`.
 
@@ -857,7 +857,7 @@ class CustomDataFieldsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def get(self, custom_data_field_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.CustomDataFieldApi3Dto:
+    def get(self, custom_data_field_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.CustomDataFieldApi3Dto]:
         """
         Get a custom data field
 
@@ -876,7 +876,7 @@ class CustomDataFieldsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aget(self, custom_data_field_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.CustomDataFieldApi3Dto:
+    async def aget(self, custom_data_field_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.CustomDataFieldApi3Dto]:
         """
         Async version of :meth:`get`.
 
@@ -942,7 +942,7 @@ class CustomDataFieldsResource(BaseResource):
 class EmployeesResource(BaseResource):
     """Employees endpoints (``client.employees``)."""
 
-    def get(self, employee_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.EmployeeApi3Dto:
+    def get(self, employee_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.EmployeeApi3Dto]:
         """
         Get an employee
 
@@ -961,7 +961,7 @@ class EmployeesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aget(self, employee_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.EmployeeApi3Dto:
+    async def aget(self, employee_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.EmployeeApi3Dto]:
         """
         Async version of :meth:`get`.
 
@@ -1022,7 +1022,7 @@ class EmployeesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def update(self, employee_uid: str, payload: Union[m.EmployeeApi3UpdatingDto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.EmployeeApi3Dto:
+    def update(self, employee_uid: str, payload: Union[m.EmployeeApi3UpdatingDto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.EmployeeApi3Dto]:
         """
         Update an employee
 
@@ -1043,7 +1043,7 @@ class EmployeesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aupdate(self, employee_uid: str, payload: Union[m.EmployeeApi3UpdatingDto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.EmployeeApi3Dto:
+    async def aupdate(self, employee_uid: str, payload: Union[m.EmployeeApi3UpdatingDto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.EmployeeApi3Dto]:
         """
         Async version of :meth:`update`.
 
@@ -1116,7 +1116,7 @@ class ExtraGuestsResource(BaseResource):
 class FeesResource(BaseResource):
     """Fees endpoints (``client.fees``)."""
 
-    def create(self, payload: Union[m.FeeSavingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.FeeApi3Dto:
+    def create(self, payload: Union[m.FeeSavingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.FeeApi3Dto]:
         """
         Create a new fee
 
@@ -1135,7 +1135,7 @@ class FeesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def acreate(self, payload: Union[m.FeeSavingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.FeeApi3Dto:
+    async def acreate(self, payload: Union[m.FeeSavingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.FeeApi3Dto]:
         """
         Async version of :meth:`create`.
 
@@ -1196,7 +1196,7 @@ class FeesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def get(self, uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.FeeApi3Dto:
+    def get(self, uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.FeeApi3Dto]:
         """
         Get fee by UID
 
@@ -1215,7 +1215,7 @@ class FeesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aget(self, uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.FeeApi3Dto:
+    async def aget(self, uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.FeeApi3Dto]:
         """
         Async version of :meth:`get`.
 
@@ -1276,7 +1276,7 @@ class FeesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def update(self, uid: str, payload: Union[m.FeeSavingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.FeeApi3Dto:
+    def update(self, uid: str, payload: Union[m.FeeSavingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.FeeApi3Dto]:
         """
         Update an existing fee
 
@@ -1297,7 +1297,7 @@ class FeesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aupdate(self, uid: str, payload: Union[m.FeeSavingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.FeeApi3Dto:
+    async def aupdate(self, uid: str, payload: Union[m.FeeSavingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.FeeApi3Dto]:
         """
         Async version of :meth:`update`.
 
@@ -1460,7 +1460,7 @@ class IcalsResource(BaseResource):
 class JobsResource(BaseResource):
     """Jobs endpoints (``client.jobs``)."""
 
-    def create(self, payload: Union[m.JobApi3AddingDto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.JobApi3Dto:
+    def create(self, payload: Union[m.JobApi3AddingDto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.JobApi3Dto]:
         """
         Create a new job
 
@@ -1479,7 +1479,7 @@ class JobsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def acreate(self, payload: Union[m.JobApi3AddingDto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.JobApi3Dto:
+    async def acreate(self, payload: Union[m.JobApi3AddingDto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.JobApi3Dto]:
         """
         Async version of :meth:`create`.
 
@@ -1540,7 +1540,7 @@ class JobsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def get(self, job_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.JobApi3Dto:
+    def get(self, job_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.JobApi3Dto]:
         """
         Get a job
 
@@ -1559,7 +1559,7 @@ class JobsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aget(self, job_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.JobApi3Dto:
+    async def aget(self, job_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.JobApi3Dto]:
         """
         Async version of :meth:`get`.
 
@@ -1628,7 +1628,7 @@ class JobsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def update(self, job_uid: str, payload: Union[m.JobApi3UpdatingDto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.JobApi3Dto:
+    def update(self, job_uid: str, payload: Union[m.JobApi3UpdatingDto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.JobApi3Dto]:
         """
         Update a job
 
@@ -1649,7 +1649,7 @@ class JobsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aupdate(self, job_uid: str, payload: Union[m.JobApi3UpdatingDto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.JobApi3Dto:
+    async def aupdate(self, job_uid: str, payload: Union[m.JobApi3UpdatingDto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.JobApi3Dto]:
         """
         Async version of :meth:`update`.
 
@@ -1677,7 +1677,7 @@ class JobsResource(BaseResource):
 class LeadsResource(BaseResource):
     """Leads endpoints (``client.leads``)."""
 
-    def accept_booking_request(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.LeadApiV3Dto:
+    def accept_booking_request(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.LeadApiV3Dto]:
         """
         Accept booking request
 
@@ -1696,7 +1696,7 @@ class LeadsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aaccept_booking_request(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.LeadApiV3Dto:
+    async def aaccept_booking_request(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.LeadApiV3Dto]:
         """
         Async version of :meth:`accept_booking_request`.
 
@@ -1717,7 +1717,7 @@ class LeadsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def cancel(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.LeadApiV3Dto:
+    def cancel(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.LeadApiV3Dto]:
         """
         Cancel booking
 
@@ -1736,7 +1736,7 @@ class LeadsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def acancel(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.LeadApiV3Dto:
+    async def acancel(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.LeadApiV3Dto]:
         """
         Async version of :meth:`cancel`.
 
@@ -1757,7 +1757,7 @@ class LeadsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def change_dates(self, lead_uid: str, payload: Union[m.LeadApiV3AlterationRequestDto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.LeadApiV3Dto:
+    def change_dates(self, lead_uid: str, payload: Union[m.LeadApiV3AlterationRequestDto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.LeadApiV3Dto]:
         """
         Alter lead details
 
@@ -1778,7 +1778,7 @@ class LeadsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def achange_dates(self, lead_uid: str, payload: Union[m.LeadApiV3AlterationRequestDto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.LeadApiV3Dto:
+    async def achange_dates(self, lead_uid: str, payload: Union[m.LeadApiV3AlterationRequestDto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.LeadApiV3Dto]:
         """
         Async version of :meth:`change_dates`.
 
@@ -1801,7 +1801,7 @@ class LeadsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def close(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.LeadApiV3Dto:
+    def close(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.LeadApiV3Dto]:
         """
         Close lead
 
@@ -1820,7 +1820,7 @@ class LeadsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aclose(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.LeadApiV3Dto:
+    async def aclose(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.LeadApiV3Dto]:
         """
         Async version of :meth:`close`.
 
@@ -1841,7 +1841,7 @@ class LeadsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def create(self, payload: Union[m.LeadApiV3CreationDto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.LeadApiV3Dto:
+    def create(self, payload: Union[m.LeadApiV3CreationDto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.LeadApiV3Dto]:
         """
         Create a new lead
 
@@ -1860,7 +1860,7 @@ class LeadsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def acreate(self, payload: Union[m.LeadApiV3CreationDto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.LeadApiV3Dto:
+    async def acreate(self, payload: Union[m.LeadApiV3CreationDto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.LeadApiV3Dto]:
         """
         Async version of :meth:`create`.
 
@@ -1881,7 +1881,7 @@ class LeadsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def decline_booking_request(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.LeadApiV3Dto:
+    def decline_booking_request(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.LeadApiV3Dto]:
         """
         Decline booking request
 
@@ -1900,7 +1900,7 @@ class LeadsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def adecline_booking_request(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.LeadApiV3Dto:
+    async def adecline_booking_request(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.LeadApiV3Dto]:
         """
         Async version of :meth:`decline_booking_request`.
 
@@ -1961,7 +1961,7 @@ class LeadsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def extend_hold(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.LeadApiV3Dto:
+    def extend_hold(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.LeadApiV3Dto]:
         """
         Extend hold duration
 
@@ -1980,7 +1980,7 @@ class LeadsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aextend_hold(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.LeadApiV3Dto:
+    async def aextend_hold(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.LeadApiV3Dto]:
         """
         Async version of :meth:`extend_hold`.
 
@@ -2001,7 +2001,7 @@ class LeadsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def get(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.LeadApiV3Dto:
+    def get(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.LeadApiV3Dto]:
         """
         Retrieve a lead by UID
 
@@ -2020,7 +2020,7 @@ class LeadsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aget(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.LeadApiV3Dto:
+    async def aget(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.LeadApiV3Dto]:
         """
         Async version of :meth:`get`.
 
@@ -2041,7 +2041,7 @@ class LeadsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def ignore(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.LeadApiV3Dto:
+    def ignore(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.LeadApiV3Dto]:
         """
         Mark lead as ignored
 
@@ -2060,7 +2060,7 @@ class LeadsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aignore(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.LeadApiV3Dto:
+    async def aignore(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.LeadApiV3Dto]:
         """
         Async version of :meth:`ignore`.
 
@@ -2215,7 +2215,7 @@ class LeadsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def mark_as_booked(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.LeadApiV3Dto:
+    def mark_as_booked(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.LeadApiV3Dto]:
         """
         Transform inquiry to booking
 
@@ -2234,7 +2234,7 @@ class LeadsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def amark_as_booked(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.LeadApiV3Dto:
+    async def amark_as_booked(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.LeadApiV3Dto]:
         """
         Async version of :meth:`mark_as_booked`.
 
@@ -2255,7 +2255,7 @@ class LeadsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def mark_paf_completed(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.LeadApiV3Dto:
+    def mark_paf_completed(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.LeadApiV3Dto]:
         """
         Mark pre-arrival form completed
 
@@ -2274,7 +2274,7 @@ class LeadsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def amark_paf_completed(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.LeadApiV3Dto:
+    async def amark_paf_completed(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.LeadApiV3Dto]:
         """
         Async version of :meth:`mark_paf_completed`.
 
@@ -2295,7 +2295,7 @@ class LeadsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def patch(self, lead_uid: str, payload: Union[m.LeadApiV3PatchDto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.LeadApiV3Dto:
+    def patch(self, lead_uid: str, payload: Union[m.LeadApiV3PatchDto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.LeadApiV3Dto]:
         """
         Partially update lead information
 
@@ -2316,7 +2316,7 @@ class LeadsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def apatch(self, lead_uid: str, payload: Union[m.LeadApiV3PatchDto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.LeadApiV3Dto:
+    async def apatch(self, lead_uid: str, payload: Union[m.LeadApiV3PatchDto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.LeadApiV3Dto]:
         """
         Async version of :meth:`patch`.
 
@@ -2339,7 +2339,7 @@ class LeadsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def put_on_hold(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.LeadApiV3Dto:
+    def put_on_hold(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.LeadApiV3Dto]:
         """
         Place inquiry on hold
 
@@ -2358,7 +2358,7 @@ class LeadsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aput_on_hold(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.LeadApiV3Dto:
+    async def aput_on_hold(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.LeadApiV3Dto]:
         """
         Async version of :meth:`put_on_hold`.
 
@@ -2379,7 +2379,7 @@ class LeadsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def rebook(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.LeadApiV3Dto:
+    def rebook(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.LeadApiV3Dto]:
         """
         Rebook cancelled booking
 
@@ -2398,7 +2398,7 @@ class LeadsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def arebook(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.LeadApiV3Dto:
+    async def arebook(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.LeadApiV3Dto]:
         """
         Async version of :meth:`rebook`.
 
@@ -2419,7 +2419,7 @@ class LeadsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def reopen(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.LeadApiV3Dto:
+    def reopen(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.LeadApiV3Dto]:
         """
         Reopen inquiry
 
@@ -2438,7 +2438,7 @@ class LeadsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def areopen(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.LeadApiV3Dto:
+    async def areopen(self, lead_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.LeadApiV3Dto]:
         """
         Async version of :meth:`reopen`.
 
@@ -2459,7 +2459,7 @@ class LeadsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def set_rental_conditions(self, lead_uid: str, payload: Union[m.LeadApiV3RentalConditionsDto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.LeadApiV3Dto:
+    def set_rental_conditions(self, lead_uid: str, payload: Union[m.LeadApiV3RentalConditionsDto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.LeadApiV3Dto]:
         """
         Update rental agreement URL
 
@@ -2480,7 +2480,7 @@ class LeadsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aset_rental_conditions(self, lead_uid: str, payload: Union[m.LeadApiV3RentalConditionsDto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.LeadApiV3Dto:
+    async def aset_rental_conditions(self, lead_uid: str, payload: Union[m.LeadApiV3RentalConditionsDto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.LeadApiV3Dto]:
         """
         Async version of :meth:`set_rental_conditions`.
 
@@ -2508,7 +2508,7 @@ class LeadsResource(BaseResource):
 class MessagesResource(BaseResource):
     """Messages endpoints (``client.messages``)."""
 
-    def create(self, payload: Union[m.MessageCreationApi3_1Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.MessagesApi3ResponseDto:
+    def create(self, payload: Union[m.MessageCreationApi3_1Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.MessagesApi3ResponseDto]:
         """
         Send message by leadUid
 
@@ -2527,7 +2527,7 @@ class MessagesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def acreate(self, payload: Union[m.MessageCreationApi3_1Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.MessagesApi3ResponseDto:
+    async def acreate(self, payload: Union[m.MessageCreationApi3_1Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.MessagesApi3ResponseDto]:
         """
         Async version of :meth:`create`.
 
@@ -2698,7 +2698,7 @@ class OrdersResource(BaseResource):
 class OwnerAdjustmentsResource(BaseResource):
     """Owner Adjustments endpoints (``client.owner_adjustments``)."""
 
-    def create(self, payload: Union[m.OwnerAdjustmentSavingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.OwnerAdjustmentApi3Dto:
+    def create(self, payload: Union[m.OwnerAdjustmentSavingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.OwnerAdjustmentApi3Dto]:
         """
         Create owner adjustment
 
@@ -2717,7 +2717,7 @@ class OwnerAdjustmentsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def acreate(self, payload: Union[m.OwnerAdjustmentSavingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.OwnerAdjustmentApi3Dto:
+    async def acreate(self, payload: Union[m.OwnerAdjustmentSavingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.OwnerAdjustmentApi3Dto]:
         """
         Async version of :meth:`create`.
 
@@ -2778,7 +2778,7 @@ class OwnerAdjustmentsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def get(self, uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.OwnerAdjustmentApi3Dto:
+    def get(self, uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.OwnerAdjustmentApi3Dto]:
         """
         Get owner adjustment by UID
 
@@ -2797,7 +2797,7 @@ class OwnerAdjustmentsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aget(self, uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.OwnerAdjustmentApi3Dto:
+    async def aget(self, uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.OwnerAdjustmentApi3Dto]:
         """
         Async version of :meth:`get`.
 
@@ -2858,7 +2858,7 @@ class OwnerAdjustmentsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def update(self, uid: str, payload: Union[m.OwnerAdjustmentSavingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.OwnerAdjustmentApi3Dto:
+    def update(self, uid: str, payload: Union[m.OwnerAdjustmentSavingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.OwnerAdjustmentApi3Dto]:
         """
         Update owner adjustment
 
@@ -2879,7 +2879,7 @@ class OwnerAdjustmentsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aupdate(self, uid: str, payload: Union[m.OwnerAdjustmentSavingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.OwnerAdjustmentApi3Dto:
+    async def aupdate(self, uid: str, payload: Union[m.OwnerAdjustmentSavingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.OwnerAdjustmentApi3Dto]:
         """
         Async version of :meth:`update`.
 
@@ -2947,7 +2947,7 @@ class OwnersResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def get(self, owner_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.OwnerApi3Dto:
+    def get(self, owner_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.OwnerApi3Dto]:
         """
         Get owner details
 
@@ -2966,7 +2966,7 @@ class OwnersResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aget(self, owner_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.OwnerApi3Dto:
+    async def aget(self, owner_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.OwnerApi3Dto]:
         """
         Async version of :meth:`get`.
 
@@ -3029,7 +3029,7 @@ class OwnersResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def patch(self, owner_uid: str, payload: Optional[Union[m.OwnerUpdatingApi3Dto, Dict[str, Any]]] = None, *, extra_query: Optional[Dict[str, Any]] = None) -> m.OwnerApi3Dto:
+    def patch(self, owner_uid: str, payload: Optional[Union[m.OwnerUpdatingApi3Dto, Dict[str, Any]]] = None, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.OwnerApi3Dto]:
         """
         Update owner information
 
@@ -3050,7 +3050,7 @@ class OwnersResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def apatch(self, owner_uid: str, payload: Optional[Union[m.OwnerUpdatingApi3Dto, Dict[str, Any]]] = None, *, extra_query: Optional[Dict[str, Any]] = None) -> m.OwnerApi3Dto:
+    async def apatch(self, owner_uid: str, payload: Optional[Union[m.OwnerUpdatingApi3Dto, Dict[str, Any]]] = None, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.OwnerApi3Dto]:
         """
         Async version of :meth:`patch`.
 
@@ -3078,7 +3078,7 @@ class OwnersResource(BaseResource):
 class PhotosResource(BaseResource):
     """Photos endpoints (``client.photos``)."""
 
-    def create(self, payload: Union[m.PhotoAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.PhotoApi3Dto:
+    def create(self, payload: Union[m.PhotoAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PhotoApi3Dto]:
         """
         Upload new photo
 
@@ -3097,7 +3097,7 @@ class PhotosResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def acreate(self, payload: Union[m.PhotoAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.PhotoApi3Dto:
+    async def acreate(self, payload: Union[m.PhotoAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PhotoApi3Dto]:
         """
         Async version of :meth:`create`.
 
@@ -3240,7 +3240,7 @@ class PhotosResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def patch(self, photo_uid: str, payload: Union[m.PhotoUpdatingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.PhotoApi3Dto:
+    def patch(self, photo_uid: str, payload: Union[m.PhotoUpdatingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PhotoApi3Dto]:
         """
         Update photo metadata
 
@@ -3261,7 +3261,7 @@ class PhotosResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def apatch(self, photo_uid: str, payload: Union[m.PhotoUpdatingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.PhotoApi3Dto:
+    async def apatch(self, photo_uid: str, payload: Union[m.PhotoUpdatingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PhotoApi3Dto]:
         """
         Async version of :meth:`patch`.
 
@@ -3284,7 +3284,7 @@ class PhotosResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def update(self, photo_uid: str, payload: Union[m.PhotoUpdatingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.PhotoApi3Dto:
+    def update(self, photo_uid: str, payload: Union[m.PhotoUpdatingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PhotoApi3Dto]:
         """
         Replace photo
 
@@ -3305,7 +3305,7 @@ class PhotosResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aupdate(self, photo_uid: str, payload: Union[m.PhotoUpdatingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.PhotoApi3Dto:
+    async def aupdate(self, photo_uid: str, payload: Union[m.PhotoUpdatingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PhotoApi3Dto]:
         """
         Async version of :meth:`update`.
 
@@ -3333,7 +3333,7 @@ class PhotosResource(BaseResource):
 class PinCodesResource(BaseResource):
     """Pin Codes endpoints (``client.pin_codes``)."""
 
-    def create(self, payload: Union[m.PinCodeAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.PinCodeApi3Dto:
+    def create(self, payload: Union[m.PinCodeAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PinCodeApi3Dto]:
         """
         Create pin code
 
@@ -3352,7 +3352,7 @@ class PinCodesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def acreate(self, payload: Union[m.PinCodeAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.PinCodeApi3Dto:
+    async def acreate(self, payload: Union[m.PinCodeAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PinCodeApi3Dto]:
         """
         Async version of :meth:`create`.
 
@@ -3455,7 +3455,7 @@ class PinCodesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def update(self, pin_code_uid: str, payload: Union[m.PinCodeAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.PinCodeApi3Dto:
+    def update(self, pin_code_uid: str, payload: Union[m.PinCodeAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PinCodeApi3Dto]:
         """
         Update pin code
 
@@ -3476,7 +3476,7 @@ class PinCodesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aupdate(self, pin_code_uid: str, payload: Union[m.PinCodeAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.PinCodeApi3Dto:
+    async def aupdate(self, pin_code_uid: str, payload: Union[m.PinCodeAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PinCodeApi3Dto]:
         """
         Async version of :meth:`update`.
 
@@ -3504,7 +3504,7 @@ class PinCodesResource(BaseResource):
 class PricingPeriodsResource(BaseResource):
     """Pricing Periods, Pricing Periods Bulk endpoints (``client.pricing_periods``)."""
 
-    def create(self, payload: Union[m.PricingPeriodModificationApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.PricingPeriodApi3Dto:
+    def create(self, payload: Union[m.PricingPeriodModificationApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PricingPeriodApi3Dto]:
         """
         Modify pricing period
 
@@ -3523,7 +3523,7 @@ class PricingPeriodsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def acreate(self, payload: Union[m.PricingPeriodModificationApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.PricingPeriodApi3Dto:
+    async def acreate(self, payload: Union[m.PricingPeriodModificationApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PricingPeriodApi3Dto]:
         """
         Async version of :meth:`create`.
 
@@ -3544,7 +3544,7 @@ class PricingPeriodsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def create_bulk(self, payload: Union[m.PricingPeriodsBulkUpdatesApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.PricingPeriodsBulkUpdateTaskApi3Dto:
+    def create_bulk(self, payload: Union[m.PricingPeriodsBulkUpdatesApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PricingPeriodsBulkUpdateTaskApi3Dto]:
         """
         Bulk update pricing
 
@@ -3563,7 +3563,7 @@ class PricingPeriodsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def acreate_bulk(self, payload: Union[m.PricingPeriodsBulkUpdatesApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.PricingPeriodsBulkUpdateTaskApi3Dto:
+    async def acreate_bulk(self, payload: Union[m.PricingPeriodsBulkUpdatesApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PricingPeriodsBulkUpdateTaskApi3Dto]:
         """
         Async version of :meth:`create_bulk`.
 
@@ -3673,7 +3673,7 @@ class PricingPeriodsResource(BaseResource):
 class PropertiesResource(BaseResource):
     """Properties endpoints (``client.properties``)."""
 
-    def create(self, payload: Union[m.PropertiesCreationApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.PropertiesApi3ResponseDto:
+    def create(self, payload: Union[m.PropertiesCreationApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PropertiesApi3ResponseDto]:
         """
         Create new property
 
@@ -3690,7 +3690,7 @@ class PropertiesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def acreate(self, payload: Union[m.PropertiesCreationApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.PropertiesApi3ResponseDto:
+    async def acreate(self, payload: Union[m.PropertiesCreationApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PropertiesApi3ResponseDto]:
         """
         Async version of :meth:`create`.
 
@@ -3749,7 +3749,7 @@ class PropertiesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def get(self, property_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.PropertiesApi3ResponseDto:
+    def get(self, property_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PropertiesApi3ResponseDto]:
         """
         Get property details
 
@@ -3768,7 +3768,7 @@ class PropertiesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aget(self, property_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.PropertiesApi3ResponseDto:
+    async def aget(self, property_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PropertiesApi3ResponseDto]:
         """
         Async version of :meth:`get`.
 
@@ -3883,7 +3883,7 @@ class PropertiesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def patch(self, property_uid: str, payload: Optional[Union[m.PropertiesSavingApi3Dto, Dict[str, Any]]] = None, *, extra_query: Optional[Dict[str, Any]] = None) -> m.PropertiesApi3ResponseDto:
+    def patch(self, property_uid: str, payload: Optional[Union[m.PropertiesSavingApi3Dto, Dict[str, Any]]] = None, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PropertiesApi3ResponseDto]:
         """
         Partial property update
 
@@ -3904,7 +3904,7 @@ class PropertiesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def apatch(self, property_uid: str, payload: Optional[Union[m.PropertiesSavingApi3Dto, Dict[str, Any]]] = None, *, extra_query: Optional[Dict[str, Any]] = None) -> m.PropertiesApi3ResponseDto:
+    async def apatch(self, property_uid: str, payload: Optional[Union[m.PropertiesSavingApi3Dto, Dict[str, Any]]] = None, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PropertiesApi3ResponseDto]:
         """
         Async version of :meth:`patch`.
 
@@ -3927,7 +3927,7 @@ class PropertiesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def update(self, property_uid: str, payload: Union[m.PropertiesSavingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.PropertiesApi3ResponseDto:
+    def update(self, property_uid: str, payload: Union[m.PropertiesSavingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PropertiesApi3ResponseDto]:
         """
         Full property update
 
@@ -3948,7 +3948,7 @@ class PropertiesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aupdate(self, property_uid: str, payload: Union[m.PropertiesSavingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.PropertiesApi3ResponseDto:
+    async def aupdate(self, property_uid: str, payload: Union[m.PropertiesSavingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PropertiesApi3ResponseDto]:
         """
         Async version of :meth:`update`.
 
@@ -3976,7 +3976,7 @@ class PropertiesResource(BaseResource):
 class PropertyCalendarResource(BaseResource):
     """Property Calendar endpoints (``client.property_calendar``)."""
 
-    def get(self, property_uid: str, *, from_date: _dt.date, to_date: _dt.date, availability_comments: Optional[bool] = None, extra_query: Optional[Dict[str, Any]] = None) -> m.CalendarApi3Dto:
+    def get(self, property_uid: str, *, from_date: _dt.date, to_date: _dt.date, availability_comments: Optional[bool] = None, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.CalendarApi3Dto]:
         """
         Get property calendar
 
@@ -3999,7 +3999,7 @@ class PropertyCalendarResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aget(self, property_uid: str, *, from_date: _dt.date, to_date: _dt.date, availability_comments: Optional[bool] = None, extra_query: Optional[Dict[str, Any]] = None) -> m.CalendarApi3Dto:
+    async def aget(self, property_uid: str, *, from_date: _dt.date, to_date: _dt.date, availability_comments: Optional[bool] = None, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.CalendarApi3Dto]:
         """
         Async version of :meth:`get`.
 
@@ -4075,7 +4075,7 @@ class PropertyCalendarResource(BaseResource):
 class PropertyChannelLinksResource(BaseResource):
     """Property Channel Links endpoints (``client.property_channel_links``)."""
 
-    def create(self, payload: Union[m.PropertyChannelLinkAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.PropertyChannelLinkApi3Dto:
+    def create(self, payload: Union[m.PropertyChannelLinkAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PropertyChannelLinkApi3Dto]:
         """
         Create channel link
 
@@ -4094,7 +4094,7 @@ class PropertyChannelLinksResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def acreate(self, payload: Union[m.PropertyChannelLinkAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.PropertyChannelLinkApi3Dto:
+    async def acreate(self, payload: Union[m.PropertyChannelLinkAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PropertyChannelLinkApi3Dto]:
         """
         Async version of :meth:`create`.
 
@@ -4155,7 +4155,7 @@ class PropertyChannelLinksResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def get(self, uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.PropertyChannelLinkApi3Dto:
+    def get(self, uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PropertyChannelLinkApi3Dto]:
         """
         Get channel link details
 
@@ -4174,7 +4174,7 @@ class PropertyChannelLinksResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aget(self, uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.PropertyChannelLinkApi3Dto:
+    async def aget(self, uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PropertyChannelLinkApi3Dto]:
         """
         Async version of :meth:`get`.
 
@@ -4237,7 +4237,7 @@ class PropertyChannelLinksResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def update(self, uid: str, payload: Union[m.PropertyChannelLinkUpdatingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.PropertyChannelLinkApi3Dto:
+    def update(self, uid: str, payload: Union[m.PropertyChannelLinkUpdatingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PropertyChannelLinkApi3Dto]:
         """
         Update channel link
 
@@ -4258,7 +4258,7 @@ class PropertyChannelLinksResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aupdate(self, uid: str, payload: Union[m.PropertyChannelLinkUpdatingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.PropertyChannelLinkApi3Dto:
+    async def aupdate(self, uid: str, payload: Union[m.PropertyChannelLinkUpdatingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PropertyChannelLinkApi3Dto]:
         """
         Async version of :meth:`update`.
 
@@ -4370,7 +4370,7 @@ class PropertyDescriptionsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def update(self, property_uid: str, payload: Union[m.PropertyDescriptionUpdatingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.PropertyDescriptionApi3Dto:
+    def update(self, property_uid: str, payload: Union[m.PropertyDescriptionUpdatingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PropertyDescriptionApi3Dto]:
         """
         Update property description
 
@@ -4391,7 +4391,7 @@ class PropertyDescriptionsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aupdate(self, property_uid: str, payload: Union[m.PropertyDescriptionUpdatingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.PropertyDescriptionApi3Dto:
+    async def aupdate(self, property_uid: str, payload: Union[m.PropertyDescriptionUpdatingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PropertyDescriptionApi3Dto]:
         """
         Async version of :meth:`update`.
 
@@ -4455,7 +4455,7 @@ class PropertyOwnershipResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def get(self, property_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.PropertyOwnershipApi3Dto:
+    def get(self, property_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PropertyOwnershipApi3Dto]:
         """
         View the owner of a property. This endpoint is only allowed for manager role with read access on the property
 
@@ -4472,7 +4472,7 @@ class PropertyOwnershipResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aget(self, property_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.PropertyOwnershipApi3Dto:
+    async def aget(self, property_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PropertyOwnershipApi3Dto]:
         """
         Async version of :meth:`get`.
 
@@ -4491,7 +4491,7 @@ class PropertyOwnershipResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def patch(self, property_uid: str, payload: Optional[Union[m.PropertyOwnershipApi3Dto, Dict[str, Any]]] = None, *, extra_query: Optional[Dict[str, Any]] = None) -> m.PropertyOwnershipApi3Dto:
+    def patch(self, property_uid: str, payload: Optional[Union[m.PropertyOwnershipApi3Dto, Dict[str, Any]]] = None, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PropertyOwnershipApi3Dto]:
         """
         Set or modify the owner of a property. This endpoint is only allowed for manager role with edit access on the property
 
@@ -4510,7 +4510,7 @@ class PropertyOwnershipResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def apatch(self, property_uid: str, payload: Optional[Union[m.PropertyOwnershipApi3Dto, Dict[str, Any]]] = None, *, extra_query: Optional[Dict[str, Any]] = None) -> m.PropertyOwnershipApi3Dto:
+    async def apatch(self, property_uid: str, payload: Optional[Union[m.PropertyOwnershipApi3Dto, Dict[str, Any]]] = None, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PropertyOwnershipApi3Dto]:
         """
         Async version of :meth:`patch`.
 
@@ -4536,7 +4536,7 @@ class PropertyOwnershipResource(BaseResource):
 class PropertyPricingRulesResource(BaseResource):
     """Property Pricing Rules endpoints (``client.property_pricing_rules``)."""
 
-    def get(self, property_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.PropertyPricingRulesApi3Dto:
+    def get(self, property_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PropertyPricingRulesApi3Dto]:
         """
         Get pricing rules
 
@@ -4555,7 +4555,7 @@ class PropertyPricingRulesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aget(self, property_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.PropertyPricingRulesApi3Dto:
+    async def aget(self, property_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PropertyPricingRulesApi3Dto]:
         """
         Async version of :meth:`get`.
 
@@ -4576,7 +4576,7 @@ class PropertyPricingRulesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def update(self, property_uid: str, payload: Union[m.PropertyPricingRulesSavingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.PropertyPricingRulesApi3Dto:
+    def update(self, property_uid: str, payload: Union[m.PropertyPricingRulesSavingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PropertyPricingRulesApi3Dto]:
         """
         Update pricing rules
 
@@ -4597,7 +4597,7 @@ class PropertyPricingRulesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aupdate(self, property_uid: str, payload: Union[m.PropertyPricingRulesSavingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.PropertyPricingRulesApi3Dto:
+    async def aupdate(self, property_uid: str, payload: Union[m.PropertyPricingRulesSavingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PropertyPricingRulesApi3Dto]:
         """
         Async version of :meth:`update`.
 
@@ -4625,7 +4625,7 @@ class PropertyPricingRulesResource(BaseResource):
 class PropertyRulesResource(BaseResource):
     """Property Rules endpoints (``client.property_rules``)."""
 
-    def create(self, payload: Union[m.PropertyRuleSavingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.PropertyRuleApi3Dto:
+    def create(self, payload: Union[m.PropertyRuleSavingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PropertyRuleApi3Dto]:
         """
         Create property rule
 
@@ -4644,7 +4644,7 @@ class PropertyRulesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def acreate(self, payload: Union[m.PropertyRuleSavingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.PropertyRuleApi3Dto:
+    async def acreate(self, payload: Union[m.PropertyRuleSavingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PropertyRuleApi3Dto]:
         """
         Async version of :meth:`create`.
 
@@ -4705,7 +4705,7 @@ class PropertyRulesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def get(self, uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.PropertyRuleApi3Dto:
+    def get(self, uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PropertyRuleApi3Dto]:
         """
         Get rule details
 
@@ -4724,7 +4724,7 @@ class PropertyRulesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aget(self, uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.PropertyRuleApi3Dto:
+    async def aget(self, uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PropertyRuleApi3Dto]:
         """
         Async version of :meth:`get`.
 
@@ -4785,7 +4785,7 @@ class PropertyRulesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def patch(self, uid: str, payload: Union[m.PropertyRulePatchingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.PropertyRuleApi3Dto:
+    def patch(self, uid: str, payload: Union[m.PropertyRulePatchingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PropertyRuleApi3Dto]:
         """
         Modify property rule
 
@@ -4806,7 +4806,7 @@ class PropertyRulesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def apatch(self, uid: str, payload: Union[m.PropertyRulePatchingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.PropertyRuleApi3Dto:
+    async def apatch(self, uid: str, payload: Union[m.PropertyRulePatchingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PropertyRuleApi3Dto]:
         """
         Async version of :meth:`patch`.
 
@@ -4829,7 +4829,7 @@ class PropertyRulesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def update(self, uid: str, payload: Union[m.PropertyRuleSavingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.PropertyRuleApi3Dto:
+    def update(self, uid: str, payload: Union[m.PropertyRuleSavingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PropertyRuleApi3Dto]:
         """
         Update property rule
 
@@ -4850,7 +4850,7 @@ class PropertyRulesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aupdate(self, uid: str, payload: Union[m.PropertyRuleSavingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.PropertyRuleApi3Dto:
+    async def aupdate(self, uid: str, payload: Union[m.PropertyRuleSavingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PropertyRuleApi3Dto]:
         """
         Async version of :meth:`update`.
 
@@ -4878,7 +4878,7 @@ class PropertyRulesResource(BaseResource):
 class QuotesResource(BaseResource):
     """Quote endpoints (``client.quotes``)."""
 
-    def create(self, payload: Union[m.QuoteCalculationRequestApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.QuoteApi3Dto:
+    def create(self, payload: Union[m.QuoteCalculationRequestApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.QuoteApi3Dto]:
         """
         Calculate quote
 
@@ -4897,7 +4897,7 @@ class QuotesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def acreate(self, payload: Union[m.QuoteCalculationRequestApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.QuoteApi3Dto:
+    async def acreate(self, payload: Union[m.QuoteCalculationRequestApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.QuoteApi3Dto]:
         """
         Async version of :meth:`create`.
 
@@ -4923,7 +4923,7 @@ class QuotesResource(BaseResource):
 class RateMultipliersResource(BaseResource):
     """Rate Multipliers endpoints (``client.rate_multipliers``)."""
 
-    def list(self, *, agency_uid: str, extra_query: Optional[Dict[str, Any]] = None) -> m.RateMultipliersApi3Dto:
+    def list(self, *, agency_uid: str, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.RateMultipliersApi3Dto]:
         """
         Get rate multipliers for active channels
 
@@ -4940,7 +4940,7 @@ class RateMultipliersResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def alist(self, *, agency_uid: str, extra_query: Optional[Dict[str, Any]] = None) -> m.RateMultipliersApi3Dto:
+    async def alist(self, *, agency_uid: str, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.RateMultipliersApi3Dto]:
         """
         Async version of :meth:`list`.
 
@@ -4959,7 +4959,7 @@ class RateMultipliersResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def update(self, payload: Union[m.RateMultipliersApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.RateMultipliersApi3Dto:
+    def update(self, payload: Union[m.RateMultipliersApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.RateMultipliersApi3Dto]:
         """
         Update rate multipliers for active channels. If a value for some channel is not specified, then the rate multiplier for the channel will be kept unchanged.
 
@@ -4976,7 +4976,7 @@ class RateMultipliersResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aupdate(self, payload: Union[m.RateMultipliersApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.RateMultipliersApi3Dto:
+    async def aupdate(self, payload: Union[m.RateMultipliersApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.RateMultipliersApi3Dto]:
         """
         Async version of :meth:`update`.
 
@@ -5000,7 +5000,7 @@ class RateMultipliersResource(BaseResource):
 class ReviewsResource(BaseResource):
     """Reviews, Reviews-Bulk endpoints (``client.reviews``)."""
 
-    def create(self, payload: Union[m.ReviewAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.ReviewApi3Dto:
+    def create(self, payload: Union[m.ReviewAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.ReviewApi3Dto]:
         """
         Create guest review
 
@@ -5019,7 +5019,7 @@ class ReviewsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def acreate(self, payload: Union[m.ReviewAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.ReviewApi3Dto:
+    async def acreate(self, payload: Union[m.ReviewAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.ReviewApi3Dto]:
         """
         Async version of :meth:`create`.
 
@@ -5116,7 +5116,7 @@ class ReviewsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def get(self, review_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.ReviewApi3Dto:
+    def get(self, review_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.ReviewApi3Dto]:
         """
         Get review details
 
@@ -5135,7 +5135,7 @@ class ReviewsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aget(self, review_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.ReviewApi3Dto:
+    async def aget(self, review_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.ReviewApi3Dto]:
         """
         Async version of :meth:`get`.
 
@@ -5266,7 +5266,7 @@ class ReviewsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def statistics(self, *, property_uid: str, extra_query: Optional[Dict[str, Any]] = None) -> m.ReviewStatisticsApi3Dto:
+    def statistics(self, *, property_uid: str, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.ReviewStatisticsApi3Dto]:
         """
         Get review statistics
 
@@ -5285,7 +5285,7 @@ class ReviewsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def astatistics(self, *, property_uid: str, extra_query: Optional[Dict[str, Any]] = None) -> m.ReviewStatisticsApi3Dto:
+    async def astatistics(self, *, property_uid: str, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.ReviewStatisticsApi3Dto]:
         """
         Async version of :meth:`statistics`.
 
@@ -5306,7 +5306,7 @@ class ReviewsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def update(self, review_uid: str, payload: Union[m.ReviewUpdatingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.ReviewApi3Dto:
+    def update(self, review_uid: str, payload: Union[m.ReviewUpdatingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.ReviewApi3Dto]:
         """
         Update guest review
 
@@ -5327,7 +5327,7 @@ class ReviewsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aupdate(self, review_uid: str, payload: Union[m.ReviewUpdatingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.ReviewApi3Dto:
+    async def aupdate(self, review_uid: str, payload: Union[m.ReviewUpdatingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.ReviewApi3Dto]:
         """
         Async version of :meth:`update`.
 
@@ -5355,7 +5355,7 @@ class ReviewsResource(BaseResource):
 class RoomsResource(BaseResource):
     """Rooms, Rooms Bulk endpoints (``client.rooms``)."""
 
-    def create(self, payload: Union[m.RoomApi3AddingDto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.RoomApi3Dto:
+    def create(self, payload: Union[m.RoomApi3AddingDto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.RoomApi3Dto]:
         """
         Create room
 
@@ -5374,7 +5374,7 @@ class RoomsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def acreate(self, payload: Union[m.RoomApi3AddingDto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.RoomApi3Dto:
+    async def acreate(self, payload: Union[m.RoomApi3AddingDto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.RoomApi3Dto]:
         """
         Async version of :meth:`create`.
 
@@ -5435,7 +5435,7 @@ class RoomsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def get(self, room_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.RoomApi3Dto:
+    def get(self, room_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.RoomApi3Dto]:
         """
         Get room details
 
@@ -5454,7 +5454,7 @@ class RoomsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aget(self, room_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.RoomApi3Dto:
+    async def aget(self, room_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.RoomApi3Dto]:
         """
         Async version of :meth:`get`.
 
@@ -5515,7 +5515,7 @@ class RoomsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def update(self, room_uid: str, payload: Union[m.RoomApi3UpdatingDto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.RoomApi3Dto:
+    def update(self, room_uid: str, payload: Union[m.RoomApi3UpdatingDto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.RoomApi3Dto]:
         """
         Update room
 
@@ -5536,7 +5536,7 @@ class RoomsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aupdate(self, room_uid: str, payload: Union[m.RoomApi3UpdatingDto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.RoomApi3Dto:
+    async def aupdate(self, room_uid: str, payload: Union[m.RoomApi3UpdatingDto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.RoomApi3Dto]:
         """
         Async version of :meth:`update`.
 
@@ -5559,7 +5559,7 @@ class RoomsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def update_bulk(self, payload: Union[m.RoomsBulkUpdatingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.PropertyRoomsApi3Dto:
+    def update_bulk(self, payload: Union[m.RoomsBulkUpdatingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PropertyRoomsApi3Dto]:
         """
         This operation adds new or updates existing property rooms. Deletes existing rooms that are not specified on the rooms list.
 
@@ -5576,7 +5576,7 @@ class RoomsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aupdate_bulk(self, payload: Union[m.RoomsBulkUpdatingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.PropertyRoomsApi3Dto:
+    async def aupdate_bulk(self, payload: Union[m.RoomsBulkUpdatingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.PropertyRoomsApi3Dto]:
         """
         Async version of :meth:`update_bulk`.
 
@@ -5600,7 +5600,7 @@ class RoomsResource(BaseResource):
 class ServiceProvidersResource(BaseResource):
     """Service Providers endpoints (``client.service_providers``)."""
 
-    def create(self, payload: Union[m.ServiceProviderAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.ServiceProviderApi3Dto:
+    def create(self, payload: Union[m.ServiceProviderAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.ServiceProviderApi3Dto]:
         """
         Create service provider
 
@@ -5619,7 +5619,7 @@ class ServiceProvidersResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def acreate(self, payload: Union[m.ServiceProviderAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.ServiceProviderApi3Dto:
+    async def acreate(self, payload: Union[m.ServiceProviderAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.ServiceProviderApi3Dto]:
         """
         Async version of :meth:`create`.
 
@@ -5680,7 +5680,7 @@ class ServiceProvidersResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def get(self, service_provider_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.ServiceProviderApi3Dto:
+    def get(self, service_provider_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.ServiceProviderApi3Dto]:
         """
         Get service provider
 
@@ -5699,7 +5699,7 @@ class ServiceProvidersResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aget(self, service_provider_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.ServiceProviderApi3Dto:
+    async def aget(self, service_provider_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.ServiceProviderApi3Dto]:
         """
         Async version of :meth:`get`.
 
@@ -5760,7 +5760,7 @@ class ServiceProvidersResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def update(self, service_provider_uid: str, payload: Union[m.ServiceProviderUpdatingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.ServiceProviderApi3Dto:
+    def update(self, service_provider_uid: str, payload: Union[m.ServiceProviderUpdatingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.ServiceProviderApi3Dto]:
         """
         Update service provider
 
@@ -5781,7 +5781,7 @@ class ServiceProvidersResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aupdate(self, service_provider_uid: str, payload: Union[m.ServiceProviderUpdatingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.ServiceProviderApi3Dto:
+    async def aupdate(self, service_provider_uid: str, payload: Union[m.ServiceProviderUpdatingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.ServiceProviderApi3Dto]:
         """
         Async version of :meth:`update`.
 
@@ -5809,7 +5809,7 @@ class ServiceProvidersResource(BaseResource):
 class ServicesResource(BaseResource):
     """Services endpoints (``client.services``)."""
 
-    def create(self, payload: Union[m.ServiceAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.ServiceApi3Dto:
+    def create(self, payload: Union[m.ServiceAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.ServiceApi3Dto]:
         """
         Create service
 
@@ -5828,7 +5828,7 @@ class ServicesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def acreate(self, payload: Union[m.ServiceAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.ServiceApi3Dto:
+    async def acreate(self, payload: Union[m.ServiceAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.ServiceApi3Dto]:
         """
         Async version of :meth:`create`.
 
@@ -5849,7 +5849,7 @@ class ServicesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def get(self, service_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.ServiceApi3Dto:
+    def get(self, service_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.ServiceApi3Dto]:
         """
         Get service details
 
@@ -5868,7 +5868,7 @@ class ServicesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aget(self, service_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.ServiceApi3Dto:
+    async def aget(self, service_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.ServiceApi3Dto]:
         """
         Async version of :meth:`get`.
 
@@ -5933,7 +5933,7 @@ class ServicesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def update(self, service_uid: str, payload: Union[m.ServiceUpdatingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.ServiceApi3Dto:
+    def update(self, service_uid: str, payload: Union[m.ServiceUpdatingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.ServiceApi3Dto]:
         """
         Update service
 
@@ -5954,7 +5954,7 @@ class ServicesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aupdate(self, service_uid: str, payload: Union[m.ServiceUpdatingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.ServiceApi3Dto:
+    async def aupdate(self, service_uid: str, payload: Union[m.ServiceUpdatingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.ServiceApi3Dto]:
         """
         Async version of :meth:`update`.
 
@@ -6023,7 +6023,7 @@ class SubUnitsResource(BaseResource):
 class TagsResource(BaseResource):
     """Tags endpoints (``client.tags``)."""
 
-    def list(self, *, object_uid: str, object_type: Union[Literal['LEAD', 'PROPERTY'], str], extra_query: Optional[Dict[str, Any]] = None) -> m.TagV3ApiResponseDto:
+    def list(self, *, object_uid: str, object_type: Union[Literal['LEAD', 'PROPERTY'], str], extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.TagV3ApiResponseDto]:
         """
         Get tags for object
 
@@ -6043,7 +6043,7 @@ class TagsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def alist(self, *, object_uid: str, object_type: Union[Literal['LEAD', 'PROPERTY'], str], extra_query: Optional[Dict[str, Any]] = None) -> m.TagV3ApiResponseDto:
+    async def alist(self, *, object_uid: str, object_type: Union[Literal['LEAD', 'PROPERTY'], str], extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.TagV3ApiResponseDto]:
         """
         Async version of :meth:`list`.
 
@@ -6065,7 +6065,7 @@ class TagsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def remove(self, *, tag: str, object_uid: str, object_type: Union[Literal['LEAD', 'PROPERTY'], str], extra_query: Optional[Dict[str, Any]] = None) -> m.TagV3ApiResponseDto:
+    def remove(self, *, tag: str, object_uid: str, object_type: Union[Literal['LEAD', 'PROPERTY'], str], extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.TagV3ApiResponseDto]:
         """
         Remove tag for object
 
@@ -6086,7 +6086,7 @@ class TagsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aremove(self, *, tag: str, object_uid: str, object_type: Union[Literal['LEAD', 'PROPERTY'], str], extra_query: Optional[Dict[str, Any]] = None) -> m.TagV3ApiResponseDto:
+    async def aremove(self, *, tag: str, object_uid: str, object_type: Union[Literal['LEAD', 'PROPERTY'], str], extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.TagV3ApiResponseDto]:
         """
         Async version of :meth:`remove`.
 
@@ -6109,7 +6109,7 @@ class TagsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def set(self, payload: Union[m.TagV3ApiRequestDto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.TagV3ApiResponseDto:
+    def set(self, payload: Union[m.TagV3ApiRequestDto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.TagV3ApiResponseDto]:
         """
         Set tags for object
 
@@ -6128,7 +6128,7 @@ class TagsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aset(self, payload: Union[m.TagV3ApiRequestDto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.TagV3ApiResponseDto:
+    async def aset(self, payload: Union[m.TagV3ApiRequestDto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.TagV3ApiResponseDto]:
         """
         Async version of :meth:`set`.
 
@@ -6154,7 +6154,7 @@ class TagsResource(BaseResource):
 class TransactionsResource(BaseResource):
     """Transactions endpoints (``client.transactions``)."""
 
-    def create(self, payload: Union[m.TransactionAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.TransactionApi3Dto:
+    def create(self, payload: Union[m.TransactionAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.TransactionApi3Dto]:
         """
         Create transaction for an order.
 
@@ -6171,7 +6171,7 @@ class TransactionsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def acreate(self, payload: Union[m.TransactionAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.TransactionApi3Dto:
+    async def acreate(self, payload: Union[m.TransactionAddingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.TransactionApi3Dto]:
         """
         Async version of :meth:`create`.
 
@@ -6190,7 +6190,7 @@ class TransactionsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def get(self, uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.TransactionApi3Dto:
+    def get(self, uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.TransactionApi3Dto]:
         """
         Get transaction by unique ID.
 
@@ -6207,7 +6207,7 @@ class TransactionsResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aget(self, uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.TransactionApi3Dto:
+    async def aget(self, uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.TransactionApi3Dto]:
         """
         Async version of :meth:`get`.
 
@@ -6269,7 +6269,7 @@ class TransactionsResource(BaseResource):
 class VersionResource(BaseResource):
     """Version endpoints (``client.version``)."""
 
-    def get(self, *, authorization: str, extra_query: Optional[Dict[str, Any]] = None) -> m.ApiVersionDto:
+    def get(self, *, authorization: str, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.ApiVersionDto]:
         """
         Get API version
 
@@ -6288,7 +6288,7 @@ class VersionResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aget(self, *, authorization: str, extra_query: Optional[Dict[str, Any]] = None) -> m.ApiVersionDto:
+    async def aget(self, *, authorization: str, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.ApiVersionDto]:
         """
         Async version of :meth:`get`.
 
@@ -6309,7 +6309,7 @@ class VersionResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def update(self, new_api_version: Union[Literal['V2', 'V2_OR_V3', 'V3', 'V3_1', 'V3_2', 'ALL'], str], *, authorization: str, extra_query: Optional[Dict[str, Any]] = None) -> m.MigrationResponseDto:
+    def update(self, new_api_version: Union[Literal['V2', 'V2_OR_V3', 'V3', 'V3_1', 'V3_2', 'ALL'], str], *, authorization: str, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.MigrationResponseDto]:
         """
         Update API version
 
@@ -6330,7 +6330,7 @@ class VersionResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aupdate(self, new_api_version: Union[Literal['V2', 'V2_OR_V3', 'V3', 'V3_1', 'V3_2', 'ALL'], str], *, authorization: str, extra_query: Optional[Dict[str, Any]] = None) -> m.MigrationResponseDto:
+    async def aupdate(self, new_api_version: Union[Literal['V2', 'V2_OR_V3', 'V3', 'V3_1', 'V3_2', 'ALL'], str], *, authorization: str, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.MigrationResponseDto]:
         """
         Async version of :meth:`update`.
 
@@ -6358,7 +6358,7 @@ class VersionResource(BaseResource):
 class WebhooksResource(BaseResource):
     """Webhooks endpoints (``client.webhooks``)."""
 
-    def create(self, payload: Union[m.WebhookSavingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.WebhookApi3ResponseDto:
+    def create(self, payload: Union[m.WebhookSavingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.WebhookApi3ResponseDto]:
         """
         Create webhook
 
@@ -6377,7 +6377,7 @@ class WebhooksResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def acreate(self, payload: Union[m.WebhookSavingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> m.WebhookApi3ResponseDto:
+    async def acreate(self, payload: Union[m.WebhookSavingApi3Dto, Dict[str, Any]], *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.WebhookApi3ResponseDto]:
         """
         Async version of :meth:`create`.
 
@@ -6438,7 +6438,7 @@ class WebhooksResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def get(self, webhook_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.WebhookApi3ResponseDto:
+    def get(self, webhook_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.WebhookApi3ResponseDto]:
         """
         Get webhook details
 
@@ -6457,7 +6457,7 @@ class WebhooksResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aget(self, webhook_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> m.WebhookApi3ResponseDto:
+    async def aget(self, webhook_uid: str, *, extra_query: Optional[Dict[str, Any]] = None) -> Optional[m.WebhookApi3ResponseDto]:
         """
         Async version of :meth:`get`.
 

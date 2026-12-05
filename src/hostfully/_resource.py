@@ -24,6 +24,7 @@ from .exceptions import (
     PermissionDeniedError,
     RateLimitError,
     ServerError,
+    UnexpectedResponseError,
 )
 from .models.common import APIListResponse
 
@@ -83,9 +84,11 @@ def _encode_body(body: Any) -> Any:
 class BaseResource:
     """Base class of every generated resource class."""
 
-    def __init__(self, client: Any, api_version: str):
+    def __init__(self, client: Any, api_version: str, raw_error_details: bool = False):
         self._client = client
         self._api_version = api_version
+        # When False (the default), errors keep only safe fields: no raw response or body.
+        self._raw_error_details = raw_error_details
 
     # --- request building -------------------------------------------------
 
@@ -99,9 +102,16 @@ class BaseResource:
         extra_query: Optional[Mapping[str, Any]],
     ) -> Dict[str, Any]:
         for name, value in (path_params or {}).items():
-            path = path.replace("{" + name + "}", quote(str(value), safe=""))
-        params = {k: _encode_query_value(v) for k, v in {**(query or {}), **(extra_query or {})}.items()
-                  if v is not None}
+            text = str(value)
+            # "." and ".." survive URL encoding and would be resolved as path
+            # segments, sending the request to a different endpoint.
+            if text in ("", ".", ".."):
+                raise ValueError(f"Invalid value for path parameter {name!r}: {text!r}")
+            path = path.replace("{" + name + "}", quote(text, safe=""))
+        # Documented parameters always win over extra_query.
+        documented = {k: v for k, v in (query or {}).items() if v is not None}
+        extra = {k: v for k, v in (extra_query or {}).items() if v is not None and k not in documented}
+        params = {k: _encode_query_value(v) for k, v in {**extra, **documented}.items()}
         request: Dict[str, Any] = {"url": path}
         if params:
             request["params"] = params
@@ -121,19 +131,41 @@ class BaseResource:
 
     @staticmethod
     def _parse(response: httpx.Response, spec: ResponseSpec) -> Any:
+        """
+        Turns a successful response into the documented value.
+
+        An empty body is None. Any other body must have the documented shape;
+        otherwise ValueError (reported as UnexpectedResponseError).
+        """
         if spec.kind == "none" or response.status_code == 204 or not response.content:
             return None
-        data = response.json()
+        try:
+            data = response.json()
+        except ValueError:
+            raise ValueError("the response body is not valid JSON") from None
         if spec.kind == "raw":
             return data
+        if not isinstance(data, dict):
+            raise ValueError(f"expected a JSON object, got {type(data).__name__}")
         if spec.kind == "model":
             return TypeAdapter(spec.model).validate_python(data)
         if spec.kind == "unwrap":
-            value = data.get(spec.key) if isinstance(data, dict) else None
+            if spec.key not in data:
+                raise ValueError(f"the response has no {spec.key!r} field")
+            value = data[spec.key]
             return None if value is None else TypeAdapter(spec.model).validate_python(value)
         if spec.kind == "list":
-            items = data.get(spec.key) if isinstance(data, dict) else data
-            paging = (data.get("_paging") or {}) if isinstance(data, dict) else {}
+            if spec.key not in data:
+                raise ValueError(f"the response has no {spec.key!r} list")
+            items = data[spec.key]
+            if items is not None and not isinstance(items, list):
+                raise ValueError(f"{spec.key!r} is not a list")
+            paging = data.get("_paging") or {}
+            metadata = data.get("_metadata")
+            if not isinstance(paging, dict):
+                raise ValueError("'_paging' is not an object")
+            if metadata is not None and not isinstance(metadata, dict):
+                raise ValueError("'_metadata' is not an object")
             next_cursor = paging.get("_nextCursor")
             page = {
                 "data": items or [],
@@ -142,19 +174,25 @@ class BaseResource:
                     "end_cursor": next_cursor,
                     "limit": paging.get("_limit"),
                 },
-                "metadata": data.get("_metadata") if isinstance(data, dict) else None,
+                "metadata": metadata,
             }
             return TypeAdapter(APIListResponse[spec.model]).validate_python(page)
-        raise ValueError(f"Unknown response kind: {spec.kind}")
+        raise ValueError(f"unknown response kind: {spec.kind}")
 
-    @staticmethod
-    def _raise_for_status(response: httpx.Response, method: str) -> None:
+    def _safe_url(self, url: httpx.URL) -> str:
+        """The request URL for errors: without its query string unless raw details are enabled."""
+        return str(url) if self._raw_error_details else str(url.copy_with(query=None))
+
+    def _raise_for_status(self, response: httpx.Response, method: str) -> None:
         status = response.status_code
-        if status < 400:
+        if 200 <= status < 300:
             return
-        url = str(response.request.url)
+        kwargs = {"http_method": method, "url": self._safe_url(response.request.url), "response": response,
+                  "raw_details": self._raw_error_details}
+        if status < 400:
+            # Redirects are never followed (that could send credentials elsewhere).
+            raise UnexpectedResponseError(f"Unexpected HTTP {status} response", **kwargs)
         message = f"HTTP {status}"
-        kwargs = {"http_method": method, "url": url, "response": response}
         if status == 401:
             raise AuthenticationError(message, **kwargs)
         if status == 403:
@@ -167,12 +205,24 @@ class BaseResource:
 
     def _finish(self, response: httpx.Response, method: str, spec: ResponseSpec) -> Any:
         self._raise_for_status(response, method)
+        problem: Optional[str] = None
+        details: Optional[list] = None
         try:
             return self._parse(response, spec)
-        except (ValidationError, ValueError) as e:
-            raise HostfullyException(
-                f"Failed to parse API response: {e}", http_method=method, url=str(response.request.url)
-            ) from e
+        except ValidationError as e:
+            # Summarize without the offending input values, which may be guest data.
+            details = e.errors(include_input=False, include_url=False)
+            problem = "; ".join(f"{'.'.join(str(p) for p in d['loc']) or '(root)'}: {d['msg']}"
+                                for d in details[:5]) + (" ..." if len(details) > 5 else "")
+        except ValueError as e:
+            problem = str(e)
+        # Raised outside the except block, so the original error (and its input) isn't chained.
+        error = UnexpectedResponseError(
+            f"Unexpected response from the API: {problem}", http_method=method,
+            url=self._safe_url(response.request.url), response=response, raw_details=self._raw_error_details,
+        )
+        error.validation_errors = details
+        raise error
 
     @staticmethod
     def _wrap_transport_error(e: httpx.HTTPError, method: str, url: str) -> HostfullyException:
@@ -237,26 +287,47 @@ class BaseResource:
             raise failure  # raised outside the except block: no chained httpx error or request
         return self._finish(http_response, method, response)
 
+    @staticmethod
+    def _check_pagination_args(kwargs: Dict[str, Any]) -> None:
+        if "_cursor" in (kwargs.get("extra_query") or {}):
+            raise ValueError("_cursor is managed by list_all(); remove it from extra_query")
+
+    @staticmethod
+    def _next_cursor(page: Any, seen: set) -> Optional[str]:
+        cursor = page.pagination.end_cursor if page.pagination.has_next_page else None
+        if cursor is None:
+            return None
+        if cursor in seen:
+            raise UnexpectedResponseError("Pagination stopped: the API returned a cursor it had already returned")
+        seen.add(cursor)
+        return cursor
+
     def _iterate(self, method: str, path: str, *, response: ResponseSpec,
                  query: Optional[Dict[str, Any]] = None, **kwargs: Any) -> Iterator[Any]:
+        self._check_pagination_args(kwargs)
         query = dict(query or {})
+        seen: set = set()
         while True:
             page = self._request(method, path, response=response, query=query, **kwargs)
             yield from page.data
-            if not (page.pagination.has_next_page and page.pagination.end_cursor):
+            cursor = self._next_cursor(page, seen)
+            if cursor is None:
                 return
-            query["_cursor"] = page.pagination.end_cursor
+            query["_cursor"] = cursor
 
     async def _aiterate(self, method: str, path: str, *, response: ResponseSpec,
                         query: Optional[Dict[str, Any]] = None, **kwargs: Any) -> AsyncIterator[Any]:
+        self._check_pagination_args(kwargs)
         query = dict(query or {})
+        seen: set = set()
         while True:
             page = await self._arequest(method, path, response=response, query=query, **kwargs)
             for item in page.data:
                 yield item
-            if not (page.pagination.has_next_page and page.pagination.end_cursor):
+            cursor = self._next_cursor(page, seen)
+            if cursor is None:
                 return
-            query["_cursor"] = page.pagination.end_cursor
+            query["_cursor"] = cursor
 
     def _list_all(self, *args: Any, **kwargs: Any) -> List[Any]:
         return list(self._iterate(*args, **kwargs))

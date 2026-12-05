@@ -117,6 +117,13 @@ class Settings(BaseSettings):
         None,
         description="Overrides the API host (e.g. for a proxy). Takes precedence over sandbox_mode.",
     )
+    raw_error_details: bool = Field(
+        False,
+        description=(
+            "Keep the raw response, body and full URL on errors for debugging. Off by default: "
+            "they may contain guest data."
+        ),
+    )
     request_timeout: float = Field(
         30.0,
         description="Default timeout for API requests in seconds."

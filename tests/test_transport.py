@@ -102,7 +102,7 @@ def test_payload_is_sent_with_camelcase_keys_and_iso_dates(httpx_mock: HTTPXMock
             "operation": "SET",
             "pricingPeriod": {"propertyUid": "p1", "date": "2025-01-01", "price": 120.0, "minimumStay": 2},
         },
-        json={},
+        content=b"",
     )
     payload = PricingPeriodModificationApi3Dto(
         operation="SET",

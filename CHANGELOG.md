@@ -69,6 +69,17 @@ A rewrite of the SDK around Hostfully's published OpenAPI definitions.
 - Credentials containing control characters (such as line breaks) are
   rejected, credentials stay masked until the request header is set, and
   network errors no longer carry the original httpx error or request.
+- Errors keep only safe fields by default (status, message, error code and
+  UID, method, URL without query string). `raw_error_details=True` keeps the
+  raw response and body for debugging. Validation errors no longer quote the
+  response values they rejected.
+- Responses that aren't the documented shape, and redirects, raise the new
+  `UnexpectedResponseError` instead of returning `None`, an empty list or a
+  raw `AttributeError`. Methods that can return nothing (an empty body) are
+  annotated `Optional[...]`.
+- Path parameters `.` and `..` are rejected (they would change the endpoint),
+  documented query parameters win over `extra_query`, and `list_all` refuses a
+  `_cursor` in `extra_query` and stops if the API repeats a cursor.
 - Configuration errors raise `APIConfigurationError` without repeating the
   rejected value. An explicit `api_key` replaces an access token from the
   environment.

@@ -10,7 +10,6 @@ or server-side issues.
 All exceptions inherit from a common `HostfullyException` base class, which is
 enhanced to include detailed request information for easier debugging.
 """
-import json
 from typing import Optional, Any
 
 
@@ -52,6 +51,7 @@ class HostfullyException(Exception):
         http_method: Optional[str] = None,
         url: Optional[str] = None,
         response: Optional[Any] = None,
+        raw_details: bool = True,
     ):
         self.message = message
         self.http_method = http_method
@@ -72,12 +72,19 @@ class HostfullyException(Exception):
                 self.body = response.json()
         except (ValueError, AttributeError):
             pass
+        self.error_code: Optional[str] = None
         if isinstance(self.body, dict):
-            self.error_uid = self.body.get("uid")
+            uid, code = self.body.get("uid"), self.body.get("apiErrorCode")
+            self.error_uid = uid if isinstance(uid, str) else None
+            self.error_code = code if isinstance(code, str) else None
             for key in ("apiErrorMessage", "apiErrorCode", "error", "message"):
                 if self.body.get(key):
                     self.message = str(self.body[key])
                     break
+        if not raw_details:
+            # Keep only the safe, parsed fields; the raw response and body may hold guest data.
+            self.response = None
+            self.body = None
 
         super().__init__(self.message)
 
@@ -195,3 +202,14 @@ class UnsupportedAPIVersionError(APIConfigurationError):
     """
     def __init__(self, message: str = "Unsupported Hostfully API version.", **kwargs):
         super().__init__(message, **kwargs)
+
+
+class UnexpectedResponseError(HostfullyException):
+    """
+    Raised when the API answers with something the SDK can't use: an unexpected
+    redirect, a body that isn't the documented shape, or data that fails
+    validation. ``validation_errors`` lists the failing fields (without their values).
+    """
+    def __init__(self, message: str = "Unexpected response from the API.", **kwargs):
+        super().__init__(message, **kwargs)
+        self.validation_errors: Optional[list] = None
