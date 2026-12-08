@@ -404,22 +404,26 @@ def test_21_pricing(c, ctx):
     show("pricing_periods.create_bulk", task)
     show("pricing_periods.get_bulk_status", c.pricing_periods.get_bulk_status(task.async_task_uid))
 
-    # The only sort field the API accepts is "type" (undocumented).
-    show("property_pricing_rules.get", c.property_pricing_rules.get(prop_uid, sort="type", sort_direction="ASC"))
+    # Hostfully support confirmed the sort values: NAME and TYPE, always with sortDirection.
+    show("property_pricing_rules.get", c.property_pricing_rules.get(prop_uid, sort="TYPE", sort_direction="ASC"))
+    show("property_pricing_rules.get (NAME)", c.property_pricing_rules.get(prop_uid, sort="NAME", sort_direction="DESC"))
 
 
 def test_21b_pricing_rules_update(c, ctx):
     prop_uid = ctx.need("property")
     try:
+        # "name" isn't in the spec; Hostfully support suggested it. Sent so the test passes once the bug is fixed.
         show("property_pricing_rules.update", c.property_pricing_rules.update(prop_uid, {"pricingRules": [
-            {"ruleType": "LAST_MINUTE_DISCOUNT", "priceChangeType": "PERCENT", "priceChange": -0.1, "threshold": 3}]}))
+            {"name": "SDK live test", "ruleType": "LAST_MINUTE_DISCOUNT", "priceChangeType": "PERCENT",
+             "priceChange": -0.1, "threshold": 3}]}))
     except InvalidRequestError as e:
         if "Pricing rule name is required" not in e.message:
             raise
-        # Also sent with name/ruleName/pricingRuleName fields and with "type": always the same error.
+        # Hostfully support confirmed this as a bug (escalated to their development team): no payload works,
+        # with or without name/ruleName/pricingRuleName/type.
         explain("PUT", "/property-pricing-rules/{propertyUid}",
-                "API answers 'Pricing rule name is required' for every documented payload; spec/API mismatch")
-        pytest.xfail(f"Hostfully rejects the documented payload: {e}")
+                "Hostfully bug: 'Pricing rule name is required' for every payload (confirmed by Hostfully support)")
+        pytest.xfail(f"Known Hostfully bug, escalated by their support: {e}")
     c.property_pricing_rules.update(prop_uid, {"pricingRules": []})
 
 
