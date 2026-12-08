@@ -5778,7 +5778,7 @@ class PropertyOwnershipResource(BaseResource):
 class PropertyPricingRulesResource(BaseResource):
     """Property Pricing Rules endpoints (``client.property_pricing_rules``)."""
 
-    def get(self, property_uid: str, *, sort: str, sort_direction: Union[Literal['ASC', 'DESC'], str], cursor: Optional[str] = None, limit: Optional[str] = None, extra_query: Optional[Dict[str, Any]] = None) -> APIListResponse[m.PropertyPricingRuleApi3Dto]:
+    def get(self, property_uid: str, *, sort: Union[Literal['NAME', 'TYPE'], str], sort_direction: Union[Literal['ASC', 'DESC'], str], cursor: Optional[str] = None, limit: Optional[str] = None, extra_query: Optional[Dict[str, Any]] = None) -> APIListResponse[m.PropertyPricingRuleApi3Dto]:
         """
         Get pricing rules
 
@@ -5788,7 +5788,7 @@ class PropertyPricingRulesResource(BaseResource):
 
         Args:
             property_uid: Path parameter 'propertyUid'.
-            sort: Query parameter 'sort'. Required.
+            sort: Query parameter 'sort'. Required. One of NAME, TYPE. Confirmed by Hostfully support; always sent together with sort_direction.
             sort_direction: Query parameter 'sortDirection'. Required.
             cursor: Cursor for pagination.
             limit: Limit for pagination.
@@ -5802,7 +5802,7 @@ class PropertyPricingRulesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aget(self, property_uid: str, *, sort: str, sort_direction: Union[Literal['ASC', 'DESC'], str], cursor: Optional[str] = None, limit: Optional[str] = None, extra_query: Optional[Dict[str, Any]] = None) -> APIListResponse[m.PropertyPricingRuleApi3Dto]:
+    async def aget(self, property_uid: str, *, sort: Union[Literal['NAME', 'TYPE'], str], sort_direction: Union[Literal['ASC', 'DESC'], str], cursor: Optional[str] = None, limit: Optional[str] = None, extra_query: Optional[Dict[str, Any]] = None) -> APIListResponse[m.PropertyPricingRuleApi3Dto]:
         """
         Async version of :meth:`get`.
 
@@ -5814,7 +5814,7 @@ class PropertyPricingRulesResource(BaseResource):
 
         Args:
             property_uid: Path parameter 'propertyUid'.
-            sort: Query parameter 'sort'. Required.
+            sort: Query parameter 'sort'. Required. One of NAME, TYPE. Confirmed by Hostfully support; always sent together with sort_direction.
             sort_direction: Query parameter 'sortDirection'. Required.
             cursor: Cursor for pagination.
             limit: Limit for pagination.
@@ -5828,7 +5828,7 @@ class PropertyPricingRulesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    def get_all(self, property_uid: str, *, sort: str, sort_direction: Union[Literal['ASC', 'DESC'], str], limit: Optional[str] = None, extra_query: Optional[Dict[str, Any]] = None) -> List[m.PropertyPricingRuleApi3Dto]:
+    def get_all(self, property_uid: str, *, sort: Union[Literal['NAME', 'TYPE'], str], sort_direction: Union[Literal['ASC', 'DESC'], str], limit: Optional[str] = None, extra_query: Optional[Dict[str, Any]] = None) -> List[m.PropertyPricingRuleApi3Dto]:
         """
         Get pricing rules
 
@@ -5840,7 +5840,7 @@ class PropertyPricingRulesResource(BaseResource):
 
         Args:
             property_uid: Path parameter 'propertyUid'.
-            sort: Query parameter 'sort'. Required.
+            sort: Query parameter 'sort'. Required. One of NAME, TYPE. Confirmed by Hostfully support; always sent together with sort_direction.
             sort_direction: Query parameter 'sortDirection'. Required.
             limit: Limit for pagination.
             extra_query: Additional query parameters to send as-is.
@@ -5853,7 +5853,7 @@ class PropertyPricingRulesResource(BaseResource):
             extra_query=extra_query,
         )
 
-    async def aget_all(self, property_uid: str, *, sort: str, sort_direction: Union[Literal['ASC', 'DESC'], str], limit: Optional[str] = None, extra_query: Optional[Dict[str, Any]] = None) -> List[m.PropertyPricingRuleApi3Dto]:
+    async def aget_all(self, property_uid: str, *, sort: Union[Literal['NAME', 'TYPE'], str], sort_direction: Union[Literal['ASC', 'DESC'], str], limit: Optional[str] = None, extra_query: Optional[Dict[str, Any]] = None) -> List[m.PropertyPricingRuleApi3Dto]:
         """
         Async version of :meth:`get_all`.
 
@@ -5867,7 +5867,7 @@ class PropertyPricingRulesResource(BaseResource):
 
         Args:
             property_uid: Path parameter 'propertyUid'.
-            sort: Query parameter 'sort'. Required.
+            sort: Query parameter 'sort'. Required. One of NAME, TYPE. Confirmed by Hostfully support; always sent together with sort_direction.
             sort_direction: Query parameter 'sortDirection'. Required.
             limit: Limit for pagination.
             extra_query: Additional query parameters to send as-is.
