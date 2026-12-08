@@ -24,6 +24,9 @@ A rewrite of the SDK around Hostfully's published OpenAPI definitions.
 - `base_url` setting (`HOSTFULLY_BASE_URL`) to override the API host.
 - `list_all()` / `alist_all()` on every cursor-paginated endpoint.
 - `extra_query=` on every method, for query parameters not in the spec.
+- `property_pricing_rules.get()` (v3.3) lists the `sort` values Hostfully
+  support confirmed but the spec leaves open: `NAME` and `TYPE`. `sort`
+  must always be sent with `sort_direction` (`ASC` or `DESC`).
 - Errors expose Hostfully's `apiErrorMessage`, the error `error_uid` and
   `status_code`. HTTP 403 raises `PermissionDeniedError`, a subclass of
   `AuthenticationError`.
@@ -98,8 +101,11 @@ A rewrite of the SDK around Hostfully's published OpenAPI definitions.
   version. Hostfully's v3.0 and v3.1 reference names `sandbox.hostfully.com`;
   both hosts answer, but which one v3.0/v3.1 accounts should use is not yet
   confirmed. Set `base_url="https://sandbox.hostfully.com"` if needed.
-- Updating property pricing rules fails upstream with "Pricing rule name is
-  required" for every documented payload (reported to Hostfully).
+- Updating property pricing rules (`PUT /property-pricing-rules`) fails with
+  "Pricing rule name is required" whatever the payload. Hostfully support
+  has confirmed this as a bug and escalated it to their development team.
+- Getting property pricing rules returns `ruleType: null` for length-of-stay
+  and short-stay-premium rules (Hostfully bug, ticket open).
 
 ### Deprecated
 

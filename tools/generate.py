@@ -79,6 +79,15 @@ IRREVERSIBLE_OPERATIONS: Dict[Tuple[str, str], str] = {
 
 PARAM_NAME_OVERRIDES = {"_cursor": "cursor", "_limit": "limit", "from": "from_date", "to": "to_date"}
 
+# Query parameter values the published spec leaves open but Hostfully has
+# confirmed elsewhere: (HTTP method, normalized path, parameter) -> (values, note).
+# The values become a Literal (plain strings still pass) and the note goes into
+# the docstring. outputs() fails if an entry no longer matches any operation.
+PARAM_VALUE_OVERRIDES: Dict[Tuple[str, str, str], Tuple[List[str], str]] = {
+    ("GET", "/property-pricing-rules/{}", "sort"): (
+        ["NAME", "TYPE"], "Confirmed by Hostfully support; always sent together with sort_direction."),
+}
+
 BASEMODEL_ATTRS = {
     "copy", "dict", "json", "schema", "schema_json", "construct", "validate", "fields",
     "parse_obj", "parse_raw", "parse_file", "from_orm", "update_forward_refs", "to_api",
@@ -468,12 +477,18 @@ def render_signature(op: Op, include_cursor: bool = True) -> Tuple[str, List[str
         name = param_name(p["name"])
         query_map[p["name"]] = name
         annotation = py_type(p.get("schema", {}), "m.")
+        values_note = ""
+        override = PARAM_VALUE_OVERRIDES.get((op.method, op.npath, p["name"]))
+        if override:
+            values, note = override
+            annotation = literal(values)
+            values_note = f" One of {', '.join(values)}. {note}"
         if annotation.startswith("List["):
             annotation = f"Union[{annotation}, Set[str], Tuple[str, ...]]" if annotation == "List[str]" else annotation
         keyword_args.append(f"{name}: {annotation}" if p.get("required") else f"{name}: Optional[{annotation}] = None")
         desc = (p.get("description") or "").strip().rstrip(".")
         docs.append(f"{name}: {desc or 'Query parameter ' + repr(p['name'])}" + ("" if desc.endswith(".") else ".")
-                    + (" Required." if p.get("required") else ""))
+                    + (" Required." if p.get("required") else "") + values_note)
     keyword_args.append("extra_query: Optional[Dict[str, Any]] = None")
     docs.append("extra_query: Additional query parameters to send as-is.")
     if op.irreversible:
@@ -640,13 +655,33 @@ def render_package_inits() -> Dict[Path, str]:
     return {PKG / "models" / "__init__.py": models_init, PKG / "resources" / "__init__.py": resources_init}
 
 
+def check_param_value_overrides(specs: List[Dict[str, Any]]) -> None:
+    """Every PARAM_VALUE_OVERRIDES entry must match a parameter that the spec leaves open."""
+    matched = set()
+    for spec in specs:
+        for op in collect_ops(spec):
+            for p in op.query_params:
+                key = (op.method, op.npath, p["name"])
+                if key in PARAM_VALUE_OVERRIDES:
+                    if "enum" in p.get("schema", {}):
+                        raise GenerationError(f"{op.method} {op.path}: the spec now lists values for "
+                                              f"{p['name']!r}; remove its PARAM_VALUE_OVERRIDES entry")
+                    matched.add(key)
+    unused = sorted(set(PARAM_VALUE_OVERRIDES) - matched)
+    if unused:
+        raise GenerationError(f"PARAM_VALUE_OVERRIDES entries match no operation: {unused}")
+
+
 def outputs() -> Dict[Path, str]:
     files: Dict[Path, str] = {}
+    specs = []
     for version in VERSIONS:
         spec = json.loads((SPEC_DIR / f"hostfully-v{version}.json").read_text(encoding="utf-8"))
+        specs.append(spec)
         module = "v" + version.replace(".", "_")
         files[PKG / "models" / f"{module}.py"] = render_models(spec, version)
         files[PKG / "resources" / f"{module}.py"] = render_resources(spec, version)
+    check_param_value_overrides(specs)
     files.update(render_package_inits())
     return files
 

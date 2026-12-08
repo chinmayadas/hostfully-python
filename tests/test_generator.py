@@ -148,3 +148,22 @@ def test_real_specs_generate_without_errors():
         for code in (generate.render_models(loaded, number), generate.render_resources(loaded, number)):
             compile(code, version, "exec")
             only_expected_statements(code)
+
+
+def _pricing_rules_spec(sort_schema):
+    params = [{"in": "query", "name": "sort", "required": True, "schema": sort_schema}]
+    return spec(paths={"/api/v3.9/property-pricing-rules/{propertyUid}": {"get": op(parameters=params)}})
+
+
+def test_confirmed_parameter_values_become_a_literal_and_are_documented():
+    code = generate.render_resources(_pricing_rules_spec({"type": "string"}), "3.9")
+    assert "sort: Union[Literal['NAME', 'TYPE'], str]" in code
+    assert "One of NAME, TYPE. Confirmed by Hostfully support" in code
+
+
+def test_parameter_value_overrides_must_still_be_needed():
+    with pytest.raises(generate.GenerationError, match="now lists values"):
+        generate.check_param_value_overrides([_pricing_rules_spec({"type": "string", "enum": ["NAME"]})])
+    with pytest.raises(generate.GenerationError, match="match no operation"):
+        generate.check_param_value_overrides([spec()])
+    generate.check_param_value_overrides([_pricing_rules_spec({"type": "string"})])
